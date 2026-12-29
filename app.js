@@ -103,12 +103,13 @@ function render(){
   renderBud();
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const got=(p.apports||[]).reduce((n,o)=>n+o.m,0),c=cost(p),pct=c?Math.floor(got/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
-    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(c)),bar,el('small',percent(got,c)+' % épargné'));b.append(el('b',p.name),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
+    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(c)),el('small',p.due?'Échéance : '+frDate(p.due):''),bar,el('small',percent(got,c)+' % épargné'));b.append(el('b',p.name),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
   const p=data.find(p=>p.id===cur);
   $('proj').hidden=!p;$('empty').hidden=!!p;
   $('delp').textContent=armed?'Confirmer la suppression':'Supprimer le projet';
   if(!p)return;
   renderFin(p);
+  renderDue(p);
   const m=monthly(p),left=cost(p)-(p.apports||[]).reduce((n,o)=>n+o.m,0),parts=data.reduce((n,x)=>n+(x.part||0),0);
   $('plan').textContent=bud.sec+bud.pr+bud.inv>100||parts>100?'Votre répartition dépasse 100 % : corrigez-la dans « Épargne ».':m?'Prévu : '+money(m)+' par mois ('+p.part+' % de l’enveloppe projets)'+'.':'Définissez votre revenu et la part de ce projet dans « Épargne ».';
   $('vt').textContent='Tâches ('+p.tasks.length+')';
@@ -142,7 +143,7 @@ function renderFin(p){
 }
 $('fb').onsubmit=e=>{e.preventDefault();data.find(p=>p.id===cur).cost=Math.round(+$('bv').value)||0;save();render()};
 $('fo').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('om').value);if(!(m>0))return;const p=data.find(p=>p.id===cur);(p.apports||=[]).push({m,l:$('ol').value.trim(),d:today()});e.target.reset();save();render()};
-$('fp').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim();if(!name)return;cur=Date.now();data.push({id:cur,name,cost:Math.round(+$('pc').value)||0,tasks:[]});e.target.reset();$('new').open=false;armed=false;save();render()};
+$('fp').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim();if(!name)return;cur=Date.now();data.push({id:cur,name,cost:Math.round(+$('pc').value)||0,due:$('pdue').value,tasks:[]});e.target.reset();$('new').open=false;armed=false;save();render()};
 $('ft').onsubmit=e=>{e.preventDefault();const n=$('tn').value.trim();if(!n)return;data.find(p=>p.id===cur).tasks.push({n,d:$('td').value,p:+$('tp').value,s:'À faire'});e.target.reset();save();render()};
 $('delp').onclick=()=>{if(armed){const refs=(data.find(p=>p.id===cur)?.apports||[]).map(a=>a.r).filter(Boolean);
   bud.secs=bud.secs.filter(o=>!refs.includes(o.r));bud.avs=bud.avs.filter(o=>!refs.includes(o.r));saveBud();data=data.filter(p=>p.id!==cur);save()}armed=!armed;render()};
@@ -213,8 +214,20 @@ function editTask(t){
 }
 const editp=el('button','Modifier le projet');editp.type='button';$('delp').before(editp);
 editp.onclick=()=>{const p=data.find(x=>x.id===cur);
-  editBox('Modifier le projet',[['n','Nom','text',p.name],['c','Coût (FCFA)','number',cost(p)]],v=>{
+  editBox('Modifier le projet',[['n','Nom','text',p.name],['c','Coût (FCFA)','number',cost(p)],['due','Échéance','date',p.due]],v=>{
     if(!v.n)return 'Saisissez un nom.';
     const refs=(p.apports||[]).map(a=>a.r).filter(Boolean);
     [...bud.secs,...bud.avs].forEach(o=>{if(refs.includes(o.r))o.n=o.n.replace('pour '+p.name,()=>'pour '+v.n)});
-    p.name=v.n;p.cost=v.c})};
+    p.name=v.n;p.cost=v.c;p.due=v.due})};
+
+function frDate(d){return d.split('-').reverse().join('/')}
+function renderDue(p){
+  const e=$('due'),left=cost(p)-sum(p.apports||[]);e.className='';
+  if(!p.due){e.textContent='';return}
+  const days=Math.round((new Date(p.due)-new Date(today()))/86400000);
+  let t='Échéance : '+frDate(p.due);
+  if(cost(p)&&left<=0)t+='. Projet financé.';
+  else if(days<0){t+=', dépassée.';e.className='late'}
+  else{t+=', dans '+days+' jour(s).';if(left>0)t+=' À épargner : '+money(Math.ceil(left/Math.max(1,Math.ceil(days/30.44))))+' par mois.'}
+  e.textContent=t;
+}

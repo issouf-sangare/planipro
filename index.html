@@ -67,7 +67,7 @@
 <summary><span aria-hidden="true">📁</span>Mes projets<small id="kproj"></small></summary>
 <details id="new">
 <summary>+ Nouveau projet</summary>
-<form id="fp"><input type="text" id="pn" placeholder="Nom du nouveau projet" required maxlength="60"><input type="number" id="pc" min="0" step="1" inputmode="numeric" placeholder="Coût du projet (FCFA)" aria-label="Coût du projet en FCFA" required><button class="go">Créer le projet</button></form>
+<form id="fp"><input type="text" id="pn" placeholder="Nom du nouveau projet" required maxlength="60"><input type="number" id="pc" min="0" step="1" inputmode="numeric" placeholder="Coût du projet (FCFA)" aria-label="Coût du projet en FCFA" required><label class="mut">Échéance (facultatif)<input type="date" id="pdue" style="display:block;width:100%"></label><button class="go">Créer le projet</button></form>
 </details>
 <div id="ptot"></div>
 <div class="tabs" id="tabs"></div>
@@ -77,6 +77,7 @@
 <div class="card" id="pe">
 <div class="bar"><i id="bfill"></i></div>
 <p id="fin"></p>
+<p id="due" aria-live="polite"></p>
 <p class="mut" id="plan"></p>
 <form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter l’apport</button></form>
 <ul id="ops" style="margin:8px 0"></ul>
@@ -98,6 +99,7 @@
 </details>
 <details class="card" id="savc">
 <summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Copier ou restaurer</small></summary>
+<p class="mut">Version 8</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>
