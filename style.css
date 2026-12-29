@@ -129,3 +129,4 @@ ul>p{grid-column:1/-1}
 
 #lock{max-width:380px;margin:auto;padding:40px 16px}#lock input,#lock button,#bkpw{width:100%;margin-bottom:10px}.tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
 #cmail,#cpw{width:100%;margin-bottom:10px}
+dialog{width:min(420px,92vw);border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:18px}dialog::backdrop{background:#0009}dialog form{display:block}dialog label{display:block;margin-bottom:10px}dialog input,dialog select,dialog button,#proj>button{display:block;width:100%;margin-top:6px}

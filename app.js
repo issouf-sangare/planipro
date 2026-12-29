@@ -18,12 +18,12 @@ bud.avs||=[];
 const sum=a=>a.reduce((n,o)=>n+o.m,0);
 bud.rev=sum(bud.src);
 const items=(id,list,sign,empty)=>{
-  $(id).replaceChildren(...list.map((o,k)=>{const li=el('li'),box=el('div'),x=el('button','Retirer');x.type='button';
+  $(id).replaceChildren(...list.map((o,k)=>{const li=el('li'),box=el('div'),x=el('button','Supprimer');x.type='button';
     box.append(el('b',o.n));if(o.d)box.append(el('br'),el('span',o.d.split('-').reverse().join('/'),'mut'));
     x.onclick=()=>{const same=list===bud.secs?list:list===bud.avs?list.filter(a=>a.t===o.t):null;
       if(same&&o.m>0&&sum(same)<o.m){alertMsg(list===bud.secs?'rsmsg':'ramsg','Annulez d’abord un retrait : ce montant a déjà été utilisé.');return}
       list.splice(k,1);if(o.r){data.forEach(p=>p.apports=(p.apports||[]).filter(a=>a.r!==o.r));save()}bud.rev=sum(bud.src);saveBud();render()};
-    li.append(box,el('b',(o.m<0?'':sign)+money(o.m)),x);return li}));
+    li.append(box,el('b',(o.m<0?'':sign)+money(o.m)),editBtn(()=>editItem(list,o)),x);return li}));
   if(!list.length)$(id).append(el('p',empty,'mut'));
 };
 const saveBud=()=>{try{store.setItem('plan-budget',JSON.stringify(bud))}catch(e){}};
@@ -121,8 +121,8 @@ function render(){
     box.append(el('b',t.n),el('br'),el('span',(t.d?'Échéance : '+t.d.split('-').reverse().join('/'):'Sans échéance')+(isLate?' (en retard)':'')+', priorité '+['haute','normale','basse'][t.p-1],isLate?'late':'mut'));
     const s=el('select');s.setAttribute('aria-label','Statut');['À faire','En cours','Terminé'].forEach(v=>s.add(new Option(v,v,false,v===t.s)));
     s.onchange=()=>{t.s=s.value;save();render()};
-    const x=el('button','Retirer');x.onclick=()=>{p.tasks=p.tasks.filter(k=>k!==t);save();render()};
-    li.append(box,s,x);return li}));
+    const x=el('button','Supprimer');x.onclick=()=>{p.tasks=p.tasks.filter(k=>k!==t);save();render()};
+    li.append(box,s,editBtn(()=>editTask(t)),x);return li}));
   if(!n)$('list').append(el('p','Aucune tâche. Ajoutez la première ci-dessus.','mut'));
 }
 const percent=(a,c)=>c?(Math.floor(a/c*1000)/10).toLocaleString('fr-FR'):'0';
@@ -134,10 +134,10 @@ function renderFin(p){
   const row=(k,v,cl)=>{const d=el('div','','row '+(cl||''));d.append(el('span',k),el('b',v));return d};
   $('fin').replaceChildren(row(c&&total>=c?(total>c?'Coût couvert, surplus':'Coût couvert'):'Reste à épargner',c?money(Math.abs(c-total)):'Coût à définir','big'),row('Coût du projet',money(c)),row('Épargné'+(c?' ('+percent(total,c)+' %)':''),money(total)));
   $('ops').replaceChildren(...a.map(o=>{
-    const li=el('li'),box=el('div'),x=el('button','Retirer');
+    const li=el('li'),box=el('div'),x=el('button','Supprimer');
     box.append(el('b',o.l||'Apport'),el('br'),el('span',o.d.split('-').reverse().join('/'),'mut'));
     x.onclick=()=>{p.apports=p.apports.filter(k=>k!==o);if(o.r){bud.secs=bud.secs.filter(k=>k.r!==o.r);bud.avs=bud.avs.filter(k=>k.r!==o.r);saveBud()}save();render()};
-    li.append(box,el('b','+ '+money(o.m)),x);return li}));
+    li.append(box,el('b','+ '+money(o.m)),editBtn(()=>editApport(p,o)),x);return li}));
   if(!a.length)$('ops').append(el('p','Aucun apport pour le moment.','mut'));
 }
 $('fb').onsubmit=e=>{e.preventDefault();data.find(p=>p.id===cur).cost=Math.round(+$('bv').value)||0;save();render()};
@@ -150,9 +150,9 @@ const view=e=>{$('pe').hidden=!e;$('pt').hidden=e;$('ve').setAttribute('aria-pre
 $('ve').onclick=()=>view(true);$('vt').onclick=()=>view(false);
 render();
 // deux touchers pour supprimer
-document.addEventListener('click',e=>{const b=e.target.closest?.('li button');if(!b||b.dataset.sure)return;
+document.addEventListener('click',e=>{const b=e.target.closest?.('li button');if(!b||b.classList.contains('edit')||b.dataset.sure)return;
   e.stopPropagation();e.preventDefault();b.dataset.sure=1;b.textContent='Confirmer';
-  setTimeout(()=>{delete b.dataset.sure;b.textContent='Retirer'},3000)},true);
+  setTimeout(()=>{delete b.dataset.sure;b.textContent='Supprimer'},3000)},true);
 try{store.setItem('plan-test','1');store.removeItem('plan-test')}
 catch(e){$('tsub').textContent='Attention : vos saisies ne sont pas enregistrées dans ce lecteur.'}
 const pages=[...document.querySelectorAll('.mosaic>details')];
@@ -164,3 +164,57 @@ pages.forEach(d=>d.addEventListener('toggle',()=>{
   document.documentElement.style.overflow=pages.some(o=>o.open)?'hidden':'';
 }));
 addEventListener('popstate',()=>pages.forEach(d=>d.open=d.id===history.state?.p));
+
+// ---- Modification ----
+function editBtn(f){const b=el('button','Modifier','edit');b.type='button';b.onclick=f;return b}
+function editBox(title,fields,ok){
+  const d=el('dialog'),f=el('form'),msg=el('p','','late'),inputs={};
+  f.append(el('h2',title));
+  fields.forEach(([k,label,type,value,options])=>{
+    const l=el('label',label),i=el(options?'select':'input');
+    if(options)options.forEach(o=>i.add(new Option(o[0],o[1])));
+    else{i.type=type;if(type==='number'){i.min=0;i.step=1;i.required=true}if(type==='text')i.maxLength=100}
+    i.value=value??'';l.append(i);f.append(l);inputs[k]=i});
+  const cancel=el('button','Annuler');cancel.type='button';cancel.onclick=()=>d.close();
+  f.append(msg,el('button','Enregistrer','go'),cancel);
+  f.onsubmit=e=>{e.preventDefault();
+    const v=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.type==='number'?Math.round(+i.value):i.value.trim()]));
+    const error=ok(v);if(error){msg.textContent=error;return}
+    d.close();bud.rev=sum(bud.src);sig=null;save();saveBud();render()};
+  d.onclose=()=>d.remove();d.append(f);document.body.append(d);d.showModal();
+}
+// Un retrait existe en double (solde débité et apport au projet) : les deux sont modifiés ensemble
+function setLinked(r,m){
+  const all=[...bud.secs,...bud.avs],w=all.find(o=>o.r===r);
+  if(w){const rest=w.t?balance(w.t):balance('Sécurité');if(m>rest-w.m)return 'Solde disponible : '+money(rest-w.m)+'.';w.m=-m}
+  data.forEach(p=>(p.apports||[]).forEach(a=>{if(a.r===r)a.m=m}));
+}
+function editItem(list,o){
+  if(o.r)return editBox('Modifier le retrait',[['m','Montant (FCFA)','number',-o.m]],v=>v.m>0?setLinked(o.r,v.m):'Montant invalide.');
+  const asset=list===bud.avs,name=asset?o.n.slice(o.n.indexOf(' : ')+3):o.n;
+  const fields=[['n','Nom','text',name],['m','Montant (FCFA)','number',o.m]];
+  if(asset)fields.push(['t','Type','',o.t,['Rendement d’investissement','Terrain acquis','Autre'].map(t=>[t,t])]);
+  editBox('Modifier',fields,v=>{
+    if(!v.n||!(v.m>0))return 'Saisissez un nom et un montant.';
+    if(list===bud.secs&&sum(list)-o.m+v.m<0)return 'Ce montant a déjà été en partie utilisé.';
+    if(asset&&balance(o.t)-o.m+(v.t===o.t?v.m:0)<0)return 'Ce montant a déjà été en partie utilisé.';
+    o.m=v.m;o.n=asset?v.t+' : '+v.n:v.n;if(asset)o.t=v.t});
+}
+function editApport(p,o){
+  const fields=[['m','Montant (FCFA)','number',o.m]];if(!o.r)fields.push(['l','Note','text',o.l]);
+  editBox('Modifier l’apport',fields,v=>{
+    if(!(v.m>0))return 'Montant invalide.';
+    if(o.r)return setLinked(o.r,v.m);
+    o.m=v.m;o.l=v.l});
+}
+function editTask(t){
+  editBox('Modifier la tâche',[['n','Tâche','text',t.n],['d','Échéance','date',t.d],['p','Priorité','',t.p,[['Haute',1],['Normale',2],['Basse',3]]]],v=>{
+    if(!v.n)return 'Saisissez le nom de la tâche.';t.n=v.n;t.d=v.d;t.p=+v.p});
+}
+const editp=el('button','Modifier le projet');editp.type='button';$('delp').before(editp);
+editp.onclick=()=>{const p=data.find(x=>x.id===cur);
+  editBox('Modifier le projet',[['n','Nom','text',p.name],['c','Coût (FCFA)','number',cost(p)]],v=>{
+    if(!v.n)return 'Saisissez un nom.';
+    const refs=(p.apports||[]).map(a=>a.r).filter(Boolean);
+    [...bud.secs,...bud.avs].forEach(o=>{if(refs.includes(o.r))o.n=o.n.replace('pour '+p.name,()=>'pour '+v.n)});
+    p.name=v.n;p.cost=v.c})};
