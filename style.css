@@ -130,3 +130,12 @@ ul>p{grid-column:1/-1}
 #lock{max-width:380px;margin:auto;padding:40px 16px}#lock input,#lock button,#bkpw{width:100%;margin-bottom:10px}.tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
 #cmail,#cpw{width:100%;margin-bottom:10px}
 dialog{width:min(420px,92vw);border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:18px}dialog::backdrop{background:#0009}dialog form{display:block}dialog label{display:block;margin-bottom:10px}dialog input,dialog select,dialog button,#proj>button{display:block;width:100%;margin-top:6px}
+#tsub{white-space:pre-line}#bud:not([open]) summary{color:#fff!important}#gens{display:grid;gap:8px}#gens li{margin:0}
+/* v10 */
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+header h1{margin:0;font-size:1.35rem}header .tools{margin:0;flex-direction:column}
+.hero #tsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;opacity:1;white-space:normal;line-height:1.35;margin-top:10px}
+.hero #tsub span{background:#ffffff1f;border-radius:12px;padding:10px;opacity:1}
+#tsub small{display:block;font-size:.78rem}#tsub strong{display:block;font-size:1rem;overflow-wrap:anywhere}
+.mosaic>details:not([open]) summary,.mosaic>details:not([open]) summary small{color:#fff!important}
+.mosaic>#savc:not([open]){grid-column:1/-1}

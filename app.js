@@ -14,15 +14,16 @@ const capPart=(p,v)=>Math.min(v,Math.max(0,100-data.reduce((n,x)=>n+(x===p?0:x.p
 bud.src||=bud.rev?[{n:'Revenu principal',m:bud.rev}]:[];
 bud.invs||=[];
 bud.secs||=[];
+bud.gen||=[];
 bud.avs||=[];
 const sum=a=>a.reduce((n,o)=>n+o.m,0);
 bud.rev=sum(bud.src);
 const items=(id,list,sign,empty)=>{
   $(id).replaceChildren(...list.map((o,k)=>{const li=el('li'),box=el('div'),x=el('button','Supprimer');x.type='button';
     box.append(el('b',o.n));if(o.d)box.append(el('br'),el('span',o.d.split('-').reverse().join('/'),'mut'));
-    x.onclick=()=>{const same=list===bud.secs?list:list===bud.avs?list.filter(a=>a.t===o.t):null;
-      if(same&&o.m>0&&sum(same)<o.m){alertMsg(list===bud.secs?'rsmsg':'ramsg','Annulez d’abord un retrait : ce montant a déjà été utilisé.');return}
-      list.splice(k,1);if(o.r){data.forEach(p=>p.apports=(p.apports||[]).filter(a=>a.r!==o.r));save()}bud.rev=sum(bud.src);saveBud();render()};
+    x.onclick=()=>{const same=list===bud.secs||list===bud.gen?list:list===bud.avs?list.filter(a=>a.t===o.t):null;
+      if((same&&o.m>0&&sum(same)<o.m)||(o.r&&o.m<0&&bud.secs.some(x=>x.r===o.r&&x.m>0&&sum(bud.secs)<x.m))){alertMsg(list===bud.secs?'rsmsg':'ramsg','Annulez d’abord un retrait : ce montant a déjà été utilisé.');return}
+      list.splice(k,1);if(o.r){dropRef(o.r);save()}bud.rev=sum(bud.src);saveBud();render()};
     li.append(box,el('b',(o.m<0?'':sign)+money(o.m)),editBtn(()=>editItem(list,o)),x);return li}));
   if(!list.length)$(id).append(el('p',empty,'mut'));
 };
@@ -31,22 +32,23 @@ const pct=v=>Math.min(100,Math.max(0,+v||0));
 const monthly=p=>Math.floor(bud.rev*bud.ep*bud.pr*(p.part||0)/1000000);
 let sig=null;
 const alertMsg=(id,t)=>{$(id).textContent=t};
-const balance=t=>t==='Sécurité'?sum(bud.secs):sum(bud.avs.filter(o=>o.t===t));
+const balance=t=>t==='Générale'?sum(bud.gen):t==='Sécurité'?sum(bud.secs):sum(bud.avs.filter(o=>o.t===t));
 function fill(id,types){
   const f=$(id);if(!f.elements)return;
   const set=(sel,list)=>{const old=sel.value;sel.replaceChildren(...list.map(([t,v])=>new Option(t,v)));if(list.some(x=>String(x[1])===old))sel.value=old};
   set(f.elements.src,types.map(t=>[t+' ('+money(balance(t))+')',t]));
-  set(f.elements.proj,data.length?data.map(p=>[p.name,p.id]):[['Aucun projet','']]);
+  set(f.elements.proj,[...data.map(p=>[p.name,p.id]),...(id==='rs'?[['Épargne de sécurité','sec']]:data.length?[]:[['Aucun projet','']])]);
 }
 ['rs','ra'].forEach(id=>$(id).onsubmit=e=>{
   e.preventDefault();
-  const f=e.target.elements,t=f.src.value,p=data.find(p=>String(p.id)===f.proj.value),m=Math.round(+f.m.value),msg=$(id+'msg');
-  if(!p){msg.textContent='Créez d’abord un projet dans Mes projets.';return}
+  const f=e.target.elements,t=f.src.value,toSec=f.proj.value==='sec',p=data.find(p=>String(p.id)===f.proj.value),m=Math.round(+f.m.value),msg=$(id+'msg');
+  if(!p&&!toSec){msg.textContent='Créez d’abord un projet dans Mes projets.';return}
+  if(toSec&&t==='Sécurité'){msg.textContent='Choisissez un projet comme destination.';return}
   if(!(m>0)||m>balance(t)){msg.textContent='Montant supérieur au solde disponible : '+money(balance(t))+'.';return}
-  const ref=Date.now(),o={n:'Retrait pour '+p.name,m:-m,d:today(),r:ref};
-  if(t==='Sécurité')bud.secs.push(o);else bud.avs.push({...o,n:t+' : retrait pour '+p.name,t});
-  (p.apports||=[]).push({m,l:'Retrait : '+t,d:today(),r:ref});
-  msg.textContent=money(m)+' affectés à '+p.name+'.';f.m.value='';save();saveBud();render();
+  const ref=Date.now(),name=toSec?'Épargne de sécurité':p.name,o={n:'Retrait pour '+name,m:-m,d:today(),r:ref};
+  if(t==='Générale')bud.gen.push(o);else if(t==='Sécurité')bud.secs.push(o);else bud.avs.push({...o,n:t+' : retrait pour '+name,t});
+  if(toSec)bud.secs.push({n:'Depuis : '+t,m,d:today(),r:ref});else(p.apports||=[]).push({m,l:'Retrait : '+t,d:today(),r:ref});
+  msg.textContent=money(m)+' affectés à '+name+'.';f.m.value='';save();saveBud();render();
 });
 function renderBud(){
   const key=data.map(p=>p.id).join();
@@ -67,16 +69,19 @@ function renderBud(){
   ir.append(el('span','Prévu par mois'),el('b',money(iv)));it.append(el('span','Total investi'),el('b',money(sum(bud.invs))));
   $('isum').replaceChildren(it,ir);
   $('kinv').textContent='Total : '+money(sum(bud.invs));items('secs',bud.secs,'+ ','Aucun dépôt de sécurité.');
-  const saved=data.reduce((n,p)=>n+sum(p.apports||[]),0),total=sum(bud.secs)+saved+sum(bud.invs);
+  const saved=data.reduce((n,p)=>n+sum(p.apports||[]),0),total=sum(bud.gen)+sum(bud.secs)+saved+sum(bud.invs);
   const tl=(t,v,c)=>{const d=el('div','','row '+(c||''));d.append(el('span',t),el('b',money(v)));return d};
-  $('etot').replaceChildren(tl('Épargne totale',total,'big'),tl('Sécurité',sum(bud.secs)),tl('Projets',saved),tl('Investissement',sum(bud.invs)));
+  $('etot').replaceChildren(tl('Épargne totale',total,'big'),tl('Épargne générale',sum(bud.gen)),tl('Épargne de sécurité',sum(bud.secs)),tl('Projets',saved),tl('Investissement',sum(bud.invs)));
   $('ptot').replaceChildren(tl('Coût total',data.reduce((n,p)=>n+cost(p),0),'big'),tl('Total épargné',saved));
   $('kbud').textContent='Total : '+money(total);
   items('avs',bud.avs,'','Aucun avoir enregistré.');
-  fill('rs',['Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
-  const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.secs)+sum(bud.avs)+saved;
+  fill('rs',['Générale','Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
+  const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs);
   $('ctot').textContent=money(assets);$('kav').textContent='Total : '+money(assets);
-  $('tsub').textContent=[['Sécurité',sum(bud.secs)],['Rendement',by('Rendement d’investissement')],['Terrains',by('Terrain acquis')],['Projets',saved],['Autres',by('Autre')]].filter(x=>x[1]).map(x=>x[0]+' : '+money(x[1])).join(', ');
+  $('tsub').replaceChildren(...[['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]||x[2]).map(x=>{const d=el('span');d.append(el('small',x[0]),el('strong',money(x[1])));return d}));
+  items('gens',bud.gen,'+ ','Aucun dépôt d’épargne générale.');
+  const g=+bud.goal||0,sv=sum(bud.secs);$('sgoal').value=g||'';
+  $('sprog').textContent=g?percent(sv,g)+' % atteint, reste '+money(Math.max(0,g-sv))+'.':'';
   const ep=Math.floor(bud.rev*bud.ep/100),pr=Math.floor(bud.rev*bud.ep*bud.pr/10000),free=bud.rev-ep,sec=Math.floor(bud.rev*bud.ep*bud.sec/10000),left=ep-sec-pr-iv,over=bud.sec+bud.pr+bud.inv>100;
   const e=bud.ep,x=Math.min(e,e*bud.pr/100),y=Math.min(e,x+e*bud.inv/100),z=Math.min(e,y+e*bud.sec/100);
   $('donut').style.background=`conic-gradient(var(--acc) 0 ${x}%,var(--inv) ${x}% ${y}%,var(--ok) ${y}% ${z}%,var(--mut) ${z}% ${e}%,var(--line) ${e}% 100%)`;
@@ -90,7 +95,8 @@ function renderBud(){
 }
 [['pep','ep'],['psec','sec'],['ppr','pr'],['pin','inv']].forEach(([id,k])=>{const i=$(id);i.value=bud[k]||'';const g=$(id+'r');if(g){g.value=bud[k];g.oninput=()=>{bud[k]=cap(k,+g.value);g.value=i.value=bud[k];saveBud();render()}}i.oninput=()=>{bud[k]=cap(k,pct(i.value));if(+i.value>bud[k])i.value=bud[k];if(g)g.value=bud[k];saveBud();render()}});
 const add=(form,n,m,list,date)=>$(form).onsubmit=e=>{e.preventDefault();const name=$(n).value.trim(),v=Math.round(+$(m).value);if(!name||!(v>0))return;list().push(date?{n:name,m:v,d:today()}:{n:name,m:v});bud.rev=sum(bud.src);e.target.reset();saveBud();render()};
-add('fs','sn','sm',()=>bud.src);add('fe','en','em',()=>bud.secs,true);
+add('fs','sn','sm',()=>bud.src);add('fe','en','em',()=>bud.secs,true);add('fg','gn','gm',()=>bud.gen,true);
+$('sgoal').onchange=e=>{bud.goal=Math.max(0,Math.round(+e.target.value)||0);saveBud();render()};
 $('fa').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),m=Math.round(+$('av').value);if(!n||!(m>0))return;bud.avs.push({n:$('at').value+' : '+n,m,t:$('at').value});e.target.reset();saveBud();render()};add('fi','in','im',()=>bud.invs,true);
 $('beq').onclick=()=>{const n=data.length,base=Math.floor(100/n);data.forEach((p,k)=>p.part=base+(k<100-base*n?1:0));sig=null;save();render()};
 const save=()=>{try{store.setItem('plan',JSON.stringify(data))}catch(e){}};
@@ -99,7 +105,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6000
 function render(){
   if(!data.some(p=>p.id===cur))cur=data[0]?.id??null;
   const all=data.reduce((n,p)=>n+(p.apports||[]).reduce((m,o)=>m+o.m,0),0),goal=data.reduce((n,p)=>n+cost(p),0);
-  $('kproj').textContent='Total : '+money(goal);
+  $('kproj').textContent='Coût : '+money(goal);
   renderBud();
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const got=(p.apports||[]).reduce((n,o)=>n+o.m,0),c=cost(p),pct=c?Math.floor(got/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
@@ -137,7 +143,7 @@ function renderFin(p){
   $('ops').replaceChildren(...a.map(o=>{
     const li=el('li'),box=el('div'),x=el('button','Supprimer');
     box.append(el('b',o.l||'Apport'),el('br'),el('span',o.d.split('-').reverse().join('/'),'mut'));
-    x.onclick=()=>{p.apports=p.apports.filter(k=>k!==o);if(o.r){bud.secs=bud.secs.filter(k=>k.r!==o.r);bud.avs=bud.avs.filter(k=>k.r!==o.r);saveBud()}save();render()};
+    x.onclick=()=>{p.apports=p.apports.filter(k=>k!==o);if(o.r){dropRef(o.r);saveBud()}save();render()};
     li.append(box,el('b','+ '+money(o.m)),editBtn(()=>editApport(p,o)),x);return li}));
   if(!a.length)$('ops').append(el('p','Aucun apport pour le moment.','mut'));
 }
@@ -146,7 +152,7 @@ $('fo').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('om').value);if(!(
 $('fp').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim();if(!name)return;cur=Date.now();data.push({id:cur,name,cost:Math.round(+$('pc').value)||0,due:$('pdue').value,tasks:[]});e.target.reset();$('new').open=false;armed=false;save();render()};
 $('ft').onsubmit=e=>{e.preventDefault();const n=$('tn').value.trim();if(!n)return;data.find(p=>p.id===cur).tasks.push({n,d:$('td').value,p:+$('tp').value,s:'À faire'});e.target.reset();save();render()};
 $('delp').onclick=()=>{if(armed){const refs=(data.find(p=>p.id===cur)?.apports||[]).map(a=>a.r).filter(Boolean);
-  bud.secs=bud.secs.filter(o=>!refs.includes(o.r));bud.avs=bud.avs.filter(o=>!refs.includes(o.r));saveBud();data=data.filter(p=>p.id!==cur);save()}armed=!armed;render()};
+  bud.gen=bud.gen.filter(o=>!refs.includes(o.r));bud.secs=bud.secs.filter(o=>!refs.includes(o.r));bud.avs=bud.avs.filter(o=>!refs.includes(o.r));saveBud();data=data.filter(p=>p.id!==cur);save()}armed=!armed;render()};
 const view=e=>{$('pe').hidden=!e;$('pt').hidden=e;$('ve').setAttribute('aria-pressed',e);$('vt').setAttribute('aria-pressed',!e)};
 $('ve').onclick=()=>view(true);$('vt').onclick=()=>view(false);
 render();
@@ -185,19 +191,25 @@ function editBox(title,fields,ok){
   d.onclose=()=>d.remove();d.append(f);document.body.append(d);d.showModal();
 }
 // Un retrait existe en double (solde débité et apport au projet) : les deux sont modifiés ensemble
+function dropRef(r){
+  ['gen','secs','avs'].forEach(k=>bud[k]=bud[k].filter(o=>o.r!==r));
+  data.forEach(p=>p.apports=(p.apports||[]).filter(a=>a.r!==r));
+}
 function setLinked(r,m){
-  const all=[...bud.secs,...bud.avs],w=all.find(o=>o.r===r);
-  if(w){const rest=w.t?balance(w.t):balance('Sécurité');if(m>rest-w.m)return 'Solde disponible : '+money(rest-w.m)+'.';w.m=-m}
+  const w=[...bud.gen,...bud.secs,...bud.avs].find(o=>o.r===r&&o.m<0),c=bud.secs.find(o=>o.r===r&&o.m>0);
+  if(w){const src=w.t||(bud.gen.includes(w)?'Générale':'Sécurité'),max=balance(src)-w.m;if(m>max)return 'Solde disponible : '+money(max)+'.'}
+  if(c&&sum(bud.secs)-c.m+m<0)return 'Ce montant a déjà été en partie utilisé.';
+  if(w)w.m=-m;if(c)c.m=m;
   data.forEach(p=>(p.apports||[]).forEach(a=>{if(a.r===r)a.m=m}));
 }
 function editItem(list,o){
-  if(o.r)return editBox('Modifier le retrait',[['m','Montant (FCFA)','number',-o.m]],v=>v.m>0?setLinked(o.r,v.m):'Montant invalide.');
+  if(o.r)return editBox('Modifier le retrait',[['m','Montant (FCFA)','number',Math.abs(o.m)]],v=>v.m>0?setLinked(o.r,v.m):'Montant invalide.');
   const asset=list===bud.avs,name=asset?o.n.slice(o.n.indexOf(' : ')+3):o.n;
   const fields=[['n','Nom','text',name],['m','Montant (FCFA)','number',o.m]];
   if(asset)fields.push(['t','Type','',o.t,['Rendement d’investissement','Terrain acquis','Autre'].map(t=>[t,t])]);
   editBox('Modifier',fields,v=>{
     if(!v.n||!(v.m>0))return 'Saisissez un nom et un montant.';
-    if(list===bud.secs&&sum(list)-o.m+v.m<0)return 'Ce montant a déjà été en partie utilisé.';
+    if((list===bud.secs||list===bud.gen)&&sum(list)-o.m+v.m<0)return 'Ce montant a déjà été en partie utilisé.';
     if(asset&&balance(o.t)-o.m+(v.t===o.t?v.m:0)<0)return 'Ce montant a déjà été en partie utilisé.';
     o.m=v.m;o.n=asset?v.t+' : '+v.n:v.n;if(asset)o.t=v.t});
 }
@@ -217,7 +229,7 @@ editp.onclick=()=>{const p=data.find(x=>x.id===cur);
   editBox('Modifier le projet',[['n','Nom','text',p.name],['c','Coût (FCFA)','number',cost(p)],['due','Échéance','date',p.due]],v=>{
     if(!v.n)return 'Saisissez un nom.';
     const refs=(p.apports||[]).map(a=>a.r).filter(Boolean);
-    [...bud.secs,...bud.avs].forEach(o=>{if(refs.includes(o.r))o.n=o.n.replace('pour '+p.name,()=>'pour '+v.n)});
+    [...bud.gen,...bud.secs,...bud.avs].forEach(o=>{if(refs.includes(o.r))o.n=o.n.replace('pour '+p.name,()=>'pour '+v.n)});
     p.name=v.n;p.cost=v.c;p.due=v.due})};
 
 function frDate(d){return d.split('-').reverse().join('/')}

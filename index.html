@@ -21,14 +21,19 @@
 <button type="button" id="wipe" hidden>Sans clé de secours : tout effacer</button>
 </section>
 <main hidden>
-<div class="tools"><button type="button" id="install" hidden>Installer</button><button type="button" id="lockbtn">Verrouiller</button></div>
-<h1>Planificateur de projets</h1>
+
+<header><h1>Planificateur de projets</h1><div class="tools"><button type="button" id="install" hidden>Installer</button><button type="button" id="lockbtn">Verrouiller</button></div></header>
 <div class="hero"><span>Total de mes avoirs</span><b id="ctot"></b><span id="tsub"></span></div>
 <div class="mosaic">
 <details class="card" id="bud">
 <summary><span aria-hidden="true">💰</span>Épargne<small id="kbud"></small></summary>
 <div id="etot"></div>
-<h2>Mon épargne de sécurité</h2>
+<h2>Mon épargne générale (EpG)</h2>
+<form id="fg"><input type="text" id="gn" placeholder="Note (dépôt)" required maxlength="50"><input type="number" id="gm" min="1" step="1" inputmode="numeric" placeholder="Montant (FCFA)" aria-label="Montant en FCFA" required><button class="go">Ajouter à l’épargne générale</button></form>
+<ul id="gens" style="margin-top:10px"></ul>
+<h2>Mon épargne de sécurité (EpSec)</h2>
+<label class="mut">Objectif à atteindre (FCFA)<input type="number" id="sgoal" min="0" step="1" inputmode="numeric"></label>
+<p id="sprog"></p>
 <form id="fe"><input type="text" id="en" placeholder="Note (dépôt)" required maxlength="50"><input type="number" id="em" min="1" step="1" inputmode="numeric" placeholder="Montant mis de côté (FCFA)" aria-label="Montant mis de côté en FCFA" required><button class="go">Ajouter à la sécurité</button></form>
 <ul id="secs" style="margin-top:10px"></ul>
 <h2>Retirer pour un projet</h2>
@@ -79,7 +84,8 @@
 <p id="fin"></p>
 <p id="due" aria-live="polite"></p>
 <p class="mut" id="plan"></p>
-<form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter l’apport</button></form>
+<form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter de l’argent nouveau</button></form>
+<p class="mut">Pour utiliser votre épargne, passez par Épargne, « Retirer pour un projet » : sinon elle serait comptée deux fois.</p>
 <ul id="ops" style="margin:8px 0"></ul>
 <details><summary>Modifier le coût</summary><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></details>
 </div>
@@ -98,8 +104,8 @@
 </section>
 </details>
 <details class="card" id="savc">
-<summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Copier ou restaurer</small></summary>
-<p class="mut">Version 8</p>
+<summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Fichier et en ligne</small></summary>
+<p class="mut">Version 10</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>
