@@ -81,8 +81,8 @@ $('bkshow').onclick=async()=>{
   try{await navigator.clipboard.writeText(saved());$('bkmsg').textContent='Sauvegarde chiffrée copiée.'}catch(e){$('bkmsg').textContent='Sélectionnez le texte et copiez-le.'}
 };
 $('bkdl').onclick=async()=>{
-  await queue;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([saved()],{type:'application/json'}));
-  a.href=u;a.download='planificateur-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
+  await queue;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([saved()],{type:'application/octet-stream'}));
+  a.href=u;a.download='planificateur-sauvegarde-'+new Date().toISOString().slice(0,10)+'.planif';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),10000);$('bkmsg').textContent='Fichier chiffré téléchargé.';
 };
 $('bkfile').onchange=async e=>{
