@@ -139,3 +139,22 @@ header h1{margin:0;font-size:1.35rem}header .tools{margin:0;flex-direction:colum
 #tsub small{display:block;font-size:.78rem}#tsub strong{display:block;font-size:1rem;overflow-wrap:anywhere}
 .mosaic>details:not([open]) summary,.mosaic>details:not([open]) summary small{color:#fff!important}
 .mosaic>#savc:not([open]){grid-column:1/-1}
+/* affichage */
+header{flex-wrap:wrap}header .tools{flex-direction:row}
+:root[data-font=s]{font-size:90%}:root[data-font=l]{font-size:118%}
+:root[data-size=s] .mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root[data-size=s] .mosaic>details:not([open]){padding:10px 6px!important}
+:root[data-size=s] .mosaic>details:not([open]) summary{min-height:76px;font-size:.8rem;overflow-wrap:anywhere}
+:root[data-size=s] .mosaic summary small{font-size:.7rem}
+:root[data-size=s] .mosaic>#savc:not([open]){grid-column:auto}
+:root[data-size=s] #tabs{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+:root[data-size=s] #tabs button{min-height:100px;font-size:.85rem}
+:root[data-size=l] .mosaic>details:not([open]) summary{min-height:156px;font-size:1.3rem}
+:root[data-size=l] .mosaic summary span{font-size:2.6rem}
+:root[data-size=l] #tabs{grid-template-columns:1fr}
+:root[data-view=list] .mosaic,:root[data-view=list] #tabs{grid-template-columns:1fr}
+:root[data-view=list] .mosaic>details:not([open]) summary{flex-direction:row;justify-content:flex-start;text-align:left;min-height:48px}
+:root[data-view=list] .mosaic summary small{margin-left:auto;text-align:right}
+:root[data-view=list] #tabs button{min-height:0}
+:root[data-hide=yes] :is(#ctot,#tsub strong,summary small,#tabs small,.row b,li>b,#donut b){filter:blur(7px);user-select:none}
+:root[data-hide=yes] #savc summary small{filter:none}
