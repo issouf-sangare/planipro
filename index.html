@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3a8f">
+<title>Planificateur de projets</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="lock">
+<h1>Planificateur de projets</h1>
+<p id="lmsg" aria-live="polite"></p>
+<form id="lf"><input type="password" id="pw" placeholder="Mot de passe" aria-label="Mot de passe" required><input type="password" id="pw2" placeholder="Confirmez le mot de passe" aria-label="Confirmation" hidden><button class="go">Ouvrir</button></form>
+<button type="button" id="wipe" hidden>Mot de passe oublié : tout effacer</button>
+</section>
+<main hidden>
+<div class="tools"><button type="button" id="install" hidden>Installer</button><button type="button" id="lockbtn">Verrouiller</button></div>
+<h1>Planificateur de projets</h1>
+<div class="hero"><span>Total de mes avoirs</span><b id="ctot"></b><span id="tsub"></span></div>
+<div class="mosaic">
+<details class="card" id="bud">
+<summary><span aria-hidden="true">💰</span>Épargne<small id="kbud"></small></summary>
+<div id="etot"></div>
+<h2>Mon épargne de sécurité</h2>
+<form id="fe"><input type="text" id="en" placeholder="Note (dépôt)" required maxlength="50"><input type="number" id="em" min="1" step="1" inputmode="numeric" placeholder="Montant mis de côté (FCFA)" aria-label="Montant mis de côté en FCFA" required><button class="go">Ajouter à la sécurité</button></form>
+<ul id="secs" style="margin-top:10px"></ul>
+<h2>Retirer pour un projet</h2>
+<form id="rs"><select name="src" aria-label="Retirer depuis"></select><select name="proj" aria-label="Projet bénéficiaire"></select><input type="number" name="m" min="1" step="1" inputmode="numeric" placeholder="Montant à retirer (FCFA)" aria-label="Montant à retirer en FCFA" required><button class="go">Retirer et affecter</button></form>
+<p class="mut" aria-live="polite" id="rsmsg"></p>
+<h2>Mes sources de revenus</h2>
+<ul id="srcs"></ul>
+<form id="fs"><input type="text" id="sn" placeholder="Source (salaire, commerce…)" required maxlength="50"><input type="number" id="sm" min="1" step="1" inputmode="numeric" placeholder="Montant par mois (FCFA)" aria-label="Montant mensuel en FCFA" required><button class="go">Ajouter la source</button></form>
+<label><span>Montant épargné (% du revenu)</span><input type="number" id="pep" min="0" max="100" step="1" inputmode="decimal"><input type="range" id="pepr" min="0" max="100" aria-label="Curseur épargne"></label>
+<label><span>Épargne de sécurité (% de l’épargne)</span><input type="number" id="psec" min="0" max="100" step="1" inputmode="decimal"><input type="range" id="psecr" min="0" max="100" aria-label="Curseur épargne de sécurité"></label>
+<label><span>Épargne pour projets (% de l’épargne)</span><input type="number" id="ppr" min="0" max="100" step="1" inputmode="decimal"><input type="range" id="pprr" min="0" max="100" aria-label="Curseur projets"></label>
+<label><span>Investissement (% de l’épargne)</span><input type="number" id="pin" min="0" max="100" step="1" inputmode="decimal"><input type="range" id="pinr" min="0" max="100" aria-label="Curseur investissement"></label>
+<div class="viz"><div id="donut" role="img"><div><span class="mut" id="dl"></span><b id="dv"></b></div></div>
+<div class="leg"><span><i style="background:var(--ok)"></i>Sécurité</span><span><i style="background:var(--acc)"></i>Projets</span><span><i style="background:var(--inv)"></i>Investissement</span><span><i></i>Dépenses</span></div></div>
+<div id="bsum" aria-live="polite"></div>
+<h2>Part de chaque projet (% de l’enveloppe projets)</h2>
+<div id="parts"></div>
+<p class="mut" id="pmsg" aria-live="polite"></p>
+<button type="button" id="beq">Répartir à parts égales</button>
+</details>
+<details class="card" id="invc">
+<summary><span aria-hidden="true">📈</span>Investissement<small id="kinv"></small></summary>
+<div id="isum"></div>
+<form id="fi"><input type="text" id="in" placeholder="Nom de l’investissement" required maxlength="60"><input type="number" id="im" min="1" step="1" inputmode="numeric" placeholder="Montant investi (FCFA)" aria-label="Montant investi en FCFA" required><button class="go">Ajouter l’investissement</button></form>
+<ul id="invs" style="margin-top:10px"></ul>
+</details>
+<details class="card" id="avc">
+<summary><span aria-hidden="true">🏡</span>Mes avoirs<small id="kav"></small></summary>
+<form id="fa"><select id="at" aria-label="Type d’avoir"><option>Rendement d’investissement</option><option>Terrain acquis</option><option>Autre</option></select><input type="text" id="an" placeholder="Désignation" required maxlength="60"><input type="number" id="av" min="1" step="1" inputmode="numeric" placeholder="Valeur (FCFA)" aria-label="Valeur en FCFA" required><button class="go">Ajouter l’avoir</button></form>
+<ul id="avs" style="margin-top:10px"></ul>
+<h2>Retirer pour un projet</h2>
+<form id="ra"><select name="src" aria-label="Retirer depuis"></select><select name="proj" aria-label="Projet bénéficiaire"></select><input type="number" name="m" min="1" step="1" inputmode="numeric" placeholder="Montant à retirer (FCFA)" aria-label="Montant à retirer en FCFA" required><button class="go">Retirer et affecter</button></form>
+<p class="mut" aria-live="polite" id="ramsg"></p>
+</details>
+<details class="card" id="projc">
+<summary><span aria-hidden="true">📁</span>Mes projets<small id="kproj"></small></summary>
+<details id="new">
+<summary>+ Nouveau projet</summary>
+<form id="fp"><input type="text" id="pn" placeholder="Nom du nouveau projet" required maxlength="60"><input type="number" id="pc" min="0" step="1" inputmode="numeric" placeholder="Coût du projet (FCFA)" aria-label="Coût du projet en FCFA" required><button class="go">Créer le projet</button></form>
+</details>
+<div id="ptot"></div>
+<div class="tabs" id="tabs"></div>
+<p class="mut" id="empty">Créez un premier projet pour commencer.</p>
+<section id="proj" hidden>
+<div class="tabs seg"><button type="button" id="ve" aria-pressed="true">Financement</button><button type="button" id="vt" aria-pressed="false">Tâches</button></div>
+<div class="card" id="pe">
+<div class="bar"><i id="bfill"></i></div>
+<p id="fin"></p>
+<p class="mut" id="plan"></p>
+<form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter l’apport</button></form>
+<ul id="ops" style="margin:8px 0"></ul>
+<details><summary>Modifier le coût</summary><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></details>
+</div>
+<div class="card" id="pt" hidden>
+<div class="bar"><i id="fill"></i></div>
+<p class="mut" id="stats"></p>
+<form id="ft">
+<input type="text" id="tn" placeholder="Nouvelle tâche" required maxlength="140">
+<input type="date" id="td" aria-label="Échéance">
+<select id="tp" aria-label="Priorité"><option value="1">Priorité haute</option><option value="2" selected>Priorité normale</option><option value="3">Priorité basse</option></select>
+<button class="go">Ajouter la tâche</button>
+</form>
+<ul id="list"></ul>
+</div>
+<button id="delp">Supprimer le projet</button>
+</section>
+</details>
+<details class="card" id="savc">
+<summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Copier ou restaurer</small></summary>
+<h2>Synchronisation en ligne</h2>
+<input type="email" id="cmail" placeholder="E-mail" aria-label="E-mail" autocomplete="username">
+<input type="password" id="cpw" placeholder="Mot de passe du compte en ligne" aria-label="Mot de passe du compte" autocomplete="off">
+<div class="tabs"><button type="button" id="cin" class="go">Se connecter</button><button type="button" id="cup">Créer mon compte</button></div>
+<div class="tabs" id="csync" hidden style="margin-top:8px"><button type="button" id="cpush">Envoyer</button><button type="button" id="cpull">Recevoir</button></div>
+<p class="mut" id="cmsg" aria-live="polite"></p>
+<h2>Sauvegarde manuelle</h2>
+
+<p class="mut">La sauvegarde est chiffrée avec votre mot de passe. Gardez-la en lieu sûr ; ne la mettez jamais sur GitHub.</p>
+<textarea id="bk" rows="8" aria-label="Texte de sauvegarde"></textarea>
+<input type="password" id="bkpw" placeholder="Mot de passe de la sauvegarde (pour restaurer)" autocomplete="off"><div class="tabs"><button type="button" id="bkshow" class="go">Afficher et copier ma sauvegarde</button><button type="button" id="bkload">Restaurer ce texte</button></div>
+<p class="mut" id="bkmsg" aria-live="polite"></p>
+</details>
+</div>
+</main>
+<script src="security.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
