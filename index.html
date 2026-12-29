@@ -110,8 +110,10 @@
 <h2>Sauvegarde manuelle</h2>
 
 <p class="mut">La sauvegarde est chiffrée avec votre mot de passe. Gardez-la en lieu sûr ; ne la mettez jamais sur GitHub.</p>
+<button type="button" id="bkdl" class="go" style="width:100%;margin-bottom:10px">Télécharger ma sauvegarde chiffrée</button>
+<label class="mut">Restaurer depuis un fichier <input type="file" id="bkfile" style="width:100%;margin-bottom:10px"></label>
 <textarea id="bk" rows="8" aria-label="Texte de sauvegarde"></textarea>
-<input type="password" id="bkpw" placeholder="Mot de passe ou clé de secours de la sauvegarde" autocomplete="off"><div class="tabs"><button type="button" id="bkshow" class="go">Afficher et copier ma sauvegarde</button><button type="button" id="bkload">Restaurer ce texte</button></div>
+<input type="password" id="bkpw" placeholder="Mot de passe ou clé de secours de la sauvegarde" autocomplete="off"><div class="tabs"><button type="button" id="bkshow" class="go">Afficher et copier ma sauvegarde</button><button type="button" id="bkload">Restaurer la sauvegarde</button></div>
 <p class="mut" id="bkmsg" aria-live="polite"></p>
 </details>
 </div>

@@ -80,6 +80,17 @@ $('bkshow').onclick=async()=>{
   await queue;$('bk').value=saved();$('bk').select();
   try{await navigator.clipboard.writeText(saved());$('bkmsg').textContent='Sauvegarde chiffrée copiée.'}catch(e){$('bkmsg').textContent='Sélectionnez le texte et copiez-le.'}
 };
+$('bkdl').onclick=async()=>{
+  await queue;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([saved()],{type:'application/json'}));
+  a.href=u;a.download='planificateur-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),10000);$('bkmsg').textContent='Fichier chiffré téléchargé.';
+};
+$('bkfile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>5e6){$('bkmsg').textContent='Fichier trop volumineux.';return}
+  $('bk').value=await f.text();sure=false;e.target.value='';
+  $('bkmsg').textContent='Fichier chargé. Saisissez son mot de passe ou sa clé de secours, puis touchez deux fois « Restaurer la sauvegarde ».';
+};
 let sure=false;$('bk').oninput=()=>sure=false;
 $('bkload').onclick=async()=>{
   let o;

@@ -11,7 +11,7 @@
 - iPhone (Safari) : Partager > Sur l’écran d’accueil.
 
 ## Reprendre vos anciennes données
-Dans l’ancien fichier : Sauvegarde > Afficher et copier. Dans la nouvelle application : collez, puis « Restaurer ce texte » deux fois.
+Dans l’ancien fichier : Sauvegarde > Afficher et copier. Dans la nouvelle application : collez, puis « Restaurer la sauvegarde » deux fois.
 
 ## Sécurité
 - Données chiffrées (AES-256-GCM, clé dérivée du mot de passe) et chiffrées avant tout envoi en ligne.

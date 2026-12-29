@@ -32,7 +32,7 @@ async function pull(){
   if(!d){msg('Aucune donnée en ligne.');return}
   $('bk').value=d.fields.vault.stringValue;$('bk').dispatchEvent(new Event('input'));
   localStorage.setItem(SEEN+uid,d.updateTime);
-  msg('Reçu. Saisissez le mot de passe de chiffrement ci-dessous, puis touchez deux fois « Restaurer ce texte ».');
+  msg('Reçu. Saisissez le mot de passe de chiffrement ci-dessous, puis touchez deux fois « Restaurer la sauvegarde ».');
 }
 const run=(id,f)=>$(id).onclick=()=>f().catch(()=>msg('Échec : vérifiez la connexion Internet et les règles Firestore.'));
 run('cin',()=>auth('signInWithPassword'));run('cup',()=>auth('signUp'));run('cpush',push);run('cpull',pull);
