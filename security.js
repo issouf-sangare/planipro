@@ -5,13 +5,17 @@ const $=id=>document.getElementById(id),V='plan-vault',enc=new TextEncoder();
 const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const derive=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},
-  await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
 const open=async(v,k)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(v.iv)},k,un(v.data))));
-let key,salt,mem={},queue=Promise.resolve(),fails=0;
+const RK=/^([0-9A-F]{4}-){9}[0-9A-F]{4}$/,norm=t=>(t.toUpperCase().replace(/[^0-9A-F]/g,'').match(/.{1,4}/g)||[]).join('-');
+const rkey=async c=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',enc.encode(c)),'AES-GCM',false,['encrypt','decrypt']);
+const wrap=async c=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await rkey(c),await crypto.subtle.exportKey('raw',key)))}};
+const unwrap=async(rec,c)=>crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:un(rec.iv)},await rkey(c),un(rec.data)),'AES-GCM',true,['encrypt','decrypt']);
+let rec,key,salt,mem={},queue=Promise.resolve(),fails=0;
 const persist=()=>queue=queue.then(async()=>{
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(mem)));
-  localStorage.setItem(V,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data)}));
+  localStorage.setItem(V,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data),rec}));
 }).catch(()=>alert('Enregistrement impossible sur cet appareil.'));
 window.store={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);if(k!=='plan-test')persist()},removeItem:k=>{delete mem[k]}};
 // Validation des données restaurées : seuls les types attendus sont gardés
@@ -35,14 +39,33 @@ $('lf').onsubmit=async e=>{
       salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);
       for(const k of ['plan','plan-budget']){const v=localStorage.getItem(k);if(v)mem[k]=v}
       await persist();if(saved()){localStorage.removeItem('plan');localStorage.removeItem('plan-budget')}
-    }else{const v=JSON.parse(saved());salt=un(v.salt);key=await derive(pw,salt);mem=await open(v,key)}
+    }else{const v=JSON.parse(saved());salt=un(v.salt);rec=v.rec;key=await derive(pw,salt);mem=await open(v,key)}
   }catch(err){
     await new Promise(r=>setTimeout(r,Math.min(30000,1000*2**fails++)));
     btn.disabled=false;$('lmsg').textContent='Mot de passe incorrect.';return;
   }
-  e.target.reset();$('lock').hidden=true;document.querySelector('main').hidden=false;
+  e.target.reset();enter();
+};
+const enter=()=>{
+  $('lock').hidden=true;document.querySelector('main').hidden=false;
   const s=document.createElement('script');s.src='app.js';document.body.append(s);
   watch();
+};
+$('forgot').hidden=first;
+$('forgot').onclick=()=>{$('rf').hidden=!$('rf').hidden};
+$('rf').onsubmit=async e=>{
+  e.preventDefault();const c=norm($('rk').value),pw=$('npw').value,say=t=>$('lmsg').textContent=t;
+  if(pw.length<8||pw!==$('npw2').value){say('Nouveau mot de passe : 8 caractères minimum, identiques.');return}
+  const v=JSON.parse(saved());
+  if(!v.rec){say('Aucune clé de secours n’a été créée sur cet appareil.');return}
+  try{mem=await open(v,await unwrap(v.rec,c))}catch(err){say('Clé de secours incorrecte.');return}
+  salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);rec=await wrap(c);await persist();
+  e.target.reset();enter();
+};
+$('mkrk').onclick=async()=>{
+  const c=norm([...crypto.getRandomValues(new Uint8Array(20))].map(x=>x.toString(16).padStart(2,'0')).join(''));
+  rec=await wrap(c);await persist();
+  $('rkout').textContent=c;$('rkmsg').textContent='Notez cette clé sur papier maintenant : elle ne sera plus affichée. Elle remplace toute clé précédente.';
 };
 let armed=false;
 $('wipe').onclick=()=>{if(!armed){armed=true;$('wipe').textContent='Confirmer : toutes les données seront perdues';return}localStorage.removeItem(V);location.reload()};
@@ -62,7 +85,7 @@ $('bkload').onclick=async()=>{
   let o;
   try{
     o=JSON.parse($('bk').value);
-    if(o.data){const m=await open(o,await derive($('bkpw').value,un(o.salt)));o={plan:JSON.parse(m.plan||'[]'),budget:JSON.parse(m['plan-budget']||'{}')}}
+    if(o.data){const t=$('bkpw').value,n=norm(t);const m=await open(o,o.rec&&RK.test(n)?await unwrap(o.rec,n):await derive(t,un(o.salt)));o={plan:JSON.parse(m.plan||'[]'),budget:JSON.parse(m['plan-budget']||'{}')}}
     o=clean(o);if(!valid(o))throw 0;
   }catch(e){$('bkmsg').textContent='Sauvegarde illisible : vérifiez le texte et le mot de passe.';return}
   if(!sure){sure=true;$('bkmsg').textContent='Vos données actuelles seront remplacées. Touchez encore pour confirmer.';return}

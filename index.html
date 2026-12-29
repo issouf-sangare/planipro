@@ -16,7 +16,9 @@
 <h1>Planificateur de projets</h1>
 <p id="lmsg" aria-live="polite"></p>
 <form id="lf"><input type="password" id="pw" placeholder="Mot de passe" aria-label="Mot de passe" required><input type="password" id="pw2" placeholder="Confirmez le mot de passe" aria-label="Confirmation" hidden><button class="go">Ouvrir</button></form>
-<button type="button" id="wipe" hidden>Mot de passe oublié : tout effacer</button>
+<button type="button" id="forgot" hidden>Mot de passe oublié ?</button>
+<form id="rf" hidden><input type="text" id="rk" placeholder="Clé de secours" aria-label="Clé de secours" autocomplete="off" required><input type="password" id="npw" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe" required><input type="password" id="npw2" placeholder="Confirmez" aria-label="Confirmation" required><button class="go">Récupérer mes données</button></form>
+<button type="button" id="wipe" hidden>Sans clé de secours : tout effacer</button>
 </section>
 <main hidden>
 <div class="tools"><button type="button" id="install" hidden>Installer</button><button type="button" id="lockbtn">Verrouiller</button></div>
@@ -96,6 +98,9 @@
 </details>
 <details class="card" id="savc">
 <summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Copier ou restaurer</small></summary>
+<h2>Clé de secours</h2>
+<button type="button" id="mkrk">Créer ma clé de secours</button>
+<p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>
 <h2>Synchronisation en ligne</h2>
 <input type="email" id="cmail" placeholder="E-mail" aria-label="E-mail" autocomplete="username">
 <input type="password" id="cpw" placeholder="Mot de passe du compte en ligne" aria-label="Mot de passe du compte" autocomplete="off">
@@ -106,7 +111,7 @@
 
 <p class="mut">La sauvegarde est chiffrée avec votre mot de passe. Gardez-la en lieu sûr ; ne la mettez jamais sur GitHub.</p>
 <textarea id="bk" rows="8" aria-label="Texte de sauvegarde"></textarea>
-<input type="password" id="bkpw" placeholder="Mot de passe de la sauvegarde (pour restaurer)" autocomplete="off"><div class="tabs"><button type="button" id="bkshow" class="go">Afficher et copier ma sauvegarde</button><button type="button" id="bkload">Restaurer ce texte</button></div>
+<input type="password" id="bkpw" placeholder="Mot de passe ou clé de secours de la sauvegarde" autocomplete="off"><div class="tabs"><button type="button" id="bkshow" class="go">Afficher et copier ma sauvegarde</button><button type="button" id="bkload">Restaurer ce texte</button></div>
 <p class="mut" id="bkmsg" aria-live="polite"></p>
 </details>
 </div>
