@@ -113,7 +113,7 @@ function render(){
   $('psw').hidden=data.some(p=>p.sec);
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const s=got(p),c=cost(p),pct=c?Math.floor(s/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
-    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(c)),el('small',p.due?'Échéance : '+frDate(p.due):''),bar,el('small',percent(s,c)+' % épargné'));b.append(el('b',p.name),badge(p),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
+    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(s)+' sur '+money(c)),el('small',p.due?'Échéance : '+frDate(p.due):''),bar,el('small',percent(s,c)+' % épargné'));b.append(el('b',p.name),badge(p),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
   const p=data.find(p=>p.id===cur);
   $('proj').hidden=!p;$('empty').hidden=!!p;
   $('delp').textContent=armed?'Confirmer la suppression':'Supprimer le projet';
