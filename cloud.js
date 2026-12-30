@@ -19,21 +19,27 @@ async function remote(){
   if(!r.ok)throw 0;
   return r.json();
 }
-async function push(){
+async function push(auto){
+  if(!token)return;
   const d=await remote();
-  if(d&&d.updateTime!==localStorage.getItem(SEEN+uid)&&!force){force=true;msg('La version en ligne vient d’ailleurs. Recevez-la d’abord, ou touchez encore « Envoyer » pour l’écraser.');return}
+  if(d&&d.updateTime!==localStorage.getItem(SEEN+uid)&&!force){if(auto!==true)force=true;msg('La version en ligne vient d’ailleurs. Recevez-la d’abord, ou touchez encore « Envoyer » pour l’écraser.');return}
   const cond=d?'currentDocument.updateTime='+encodeURIComponent(d.updateTime):'currentDocument.exists=false';
   const r=await fetch(doc()+'?'+cond,{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({fields:{vault:{stringValue:localStorage.getItem('plan-vault')}}})});
   if(!r.ok)throw 0;
-  localStorage.setItem(SEEN+uid,(await r.json()).updateTime);force=false;msg('Données chiffrées envoyées.');
+  localStorage.setItem(SEEN+uid,(await r.json()).updateTime);force=false;localStorage.setItem('plan-lastbk',Date.now());msg('Données chiffrées envoyées.');
 }
 async function pull(){
   const d=await remote();
   if(!d){msg('Aucune donnée en ligne.');return}
   $('bk').value=d.fields.vault.stringValue;$('bk').dispatchEvent(new Event('input'));
-  localStorage.setItem(SEEN+uid,d.updateTime);
+  localStorage.setItem('plan-pend',JSON.stringify([SEEN+uid,d.updateTime,d.fields.vault.stringValue]));
+  $('cauto').checked=false;
   msg('Reçu. Saisissez le mot de passe de chiffrement ci-dessous, puis touchez deux fois « Restaurer la sauvegarde ».');
 }
+$('cauto').checked=localStorage.getItem('plan-auto')==='1';
+$('cauto').onchange=()=>localStorage.setItem('plan-auto',$('cauto').checked?'1':'0');
+let timer,chain=Promise.resolve();
+addEventListener('vaultsaved',()=>{if(!token||!$('cauto').checked)return;clearTimeout(timer);timer=setTimeout(()=>chain=chain.then(()=>push(true)).catch(()=>msg('Envoi automatique impossible : reconnectez-vous.')),2000)});
 const run=(id,f)=>$(id).onclick=()=>f().catch(()=>msg('Échec : vérifiez la connexion Internet et les règles Firestore.'));
-run('cin',()=>auth('signInWithPassword'));run('cup',()=>auth('signUp'));run('cpush',push);run('cpull',pull);
+run('cin',()=>auth('signInWithPassword'));run('cup',()=>auth('signUp'));run('cpush',()=>push());run('cpull',pull);
 })();

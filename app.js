@@ -24,7 +24,7 @@ const items=(id,list,sign,empty)=>{
     x.onclick=()=>{const same=list===bud.secs||list===bud.gen?list:list===bud.avs?list.filter(a=>a.t===o.t):null;
       if((same&&o.m>0&&sum(same)<o.m)||(o.r&&o.m<0&&bud.secs.some(x=>x.r===o.r&&x.m>0&&sum(bud.secs)<x.m))){alertMsg(list===bud.secs?'rsmsg':'ramsg','Annulez d’abord un retrait : ce montant a déjà été utilisé.');return}
       list.splice(k,1);if(o.r){dropRef(o.r);save()}bud.rev=sum(bud.src);saveBud();render()};
-    li.append(box,el('b',(o.m<0?'':sign)+money(o.m)),editBtn(()=>editItem(list,o)),x);return li}));
+    li.append(box,el('b',(o.m<0?'':sign)+money(o.m)));if(!o.x)li.append(editBtn(()=>editItem(list,o)),x);return li}));
   if(!list.length)$(id).append(el('p',empty,'mut'));
 };
 const saveBud=()=>{try{store.setItem('plan-budget',JSON.stringify(bud))}catch(e){}};
@@ -67,18 +67,18 @@ function renderBud(){
   items('invs',bud.invs,'','Aucun investissement enregistré.');
   const iv=Math.floor(bud.rev*bud.ep*bud.inv/10000),ir=el('div','','row'),it=el('div','','row big');
   ir.append(el('span','Prévu par mois'),el('b',money(iv)));it.append(el('span','Total investi'),el('b',money(sum(bud.invs))));
-  $('isum').replaceChildren(it,ir);
+  $('isum').replaceChildren(ir);
   $('kinv').textContent='Total : '+money(sum(bud.invs));items('secs',bud.secs,'+ ','Aucun dépôt de sécurité.');
   const saved=data.reduce((n,p)=>n+sum(p.apports||[]),0),total=sum(bud.gen)+sum(bud.secs)+saved+sum(bud.invs);
   const tl=(t,v,c)=>{const d=el('div','','row '+(c||''));d.append(el('span',t),el('b',money(v)));return d};
   $('etot').replaceChildren(tl('Épargne totale',total,'big'),tl('Épargne générale',sum(bud.gen)),tl('Épargne de sécurité',sum(bud.secs)),tl('Projets',saved),tl('Investissement',sum(bud.invs)));
-  $('ptot').replaceChildren(tl('Coût total',data.reduce((n,p)=>n+cost(p),0),'big'),tl('Total épargné',saved));
+  $('ptot').replaceChildren(tl('Total épargné',saved));
   $('kbud').textContent='Total : '+money(total);
   items('avs',bud.avs,'','Aucun avoir enregistré.');
   fill('rs',['Générale','Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
-  const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs);
+  const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs)+depLeft();
   $('ctot').textContent=money(assets);$('kav').textContent='Total : '+money(assets);
-  $('tsub').replaceChildren(...[['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]||x[2]).map(x=>{const d=el('span');d.append(el('small',x[0]),el('strong',money(x[1])));return d}));
+  $('tsub').replaceChildren(...[['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Budget dépenses',depLeft(),1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]||x[2]).map(x=>{const d=el('span');d.append(el('small',x[0]),el('strong',money(x[1])));return d}));
   items('gens',bud.gen,'+ ','Aucun dépôt d’épargne générale.');
   const g=+bud.goal||0,sv=sum(bud.secs);$('sgoal').value=g||'';
   $('sprog').textContent=g?percent(sv,g)+' % atteint, reste '+money(Math.max(0,g-sv))+'.':'';
@@ -204,6 +204,9 @@ function setLinked(r,m){
 }
 function editItem(list,o){
   if(o.r)return editBox('Modifier le retrait',[['m','Montant (FCFA)','number',Math.abs(o.m)]],v=>v.m>0?setLinked(o.r,v.m):'Montant invalide.');
+  if(o.m<0)return editBox('Modifier le retrait',[['n','Motif','text',o.n.replace('Retrait : ','')],['m','Montant (FCFA)','number',-o.m]],v=>{
+    const max=sum(list)-o.m;if(!v.n||!(v.m>0))return 'Saisissez un motif et un montant.';if(v.m>max)return 'Solde disponible : '+money(max)+'.';
+    o.n='Retrait : '+v.n;o.m=-v.m});
   const asset=list===bud.avs,name=asset?o.n.slice(o.n.indexOf(' : ')+3):o.n;
   const fields=[['n','Nom','text',name],['m','Montant (FCFA)','number',o.m]];
   if(asset)fields.push(['t','Type','',o.t,['Rendement d’investissement','Terrain acquis','Autre'].map(t=>[t,t])]);
@@ -243,3 +246,10 @@ function renderDue(p){
   else{t+=', dans '+days+' jour(s).';if(left>0)t+=' À épargner : '+money(Math.ceil(left/Math.max(1,Math.ceil(days/30.44))))+' par mois.'}
   e.textContent=t;
 }
+
+$('fw').onsubmit=e=>{
+  e.preventDefault();const m=Math.round(+$('wm').value),n=$('wn').value.trim();
+  if(!n||!(m>0)||m>sum(bud.secs)){$('wmsg').textContent='Solde disponible : '+money(sum(bud.secs))+'.';return}
+  bud.secs.push({n:'Retrait : '+n,m:-m,d:today()});e.target.reset();$('wmsg').textContent=money(m)+' retirés de la sécurité.';saveBud();render();
+};
+function depLeft(){return sum(bud.depb||[])-sum((bud.exp||[]).filter(o=>o.src==='B'))}

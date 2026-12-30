@@ -16,6 +16,7 @@ const persist=()=>queue=queue.then(async()=>{
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(mem)));
   localStorage.setItem(V,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data),rec}));
+  dispatchEvent(new Event('vaultsaved'));
 }).catch(()=>alert('Enregistrement impossible sur cet appareil.'));
 window.store={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);if(k!=='plan-test')persist()},removeItem:k=>{delete mem[k]}};
 // Validation des données restaurées : seuls les types attendus sont gardés
@@ -48,7 +49,7 @@ $('lf').onsubmit=async e=>{
 };
 const enter=()=>{
   $('lock').hidden=true;document.querySelector('main').hidden=false;
-  const s=document.createElement('script');s.src='app.js';document.body.append(s);
+  const s=document.createElement('script');s.src='app.js';s.onload=()=>{const x=document.createElement('script');x.src='extra.js';document.body.append(x)};document.body.append(s);
   watch();
 };
 $('forgot').hidden=first;
@@ -82,7 +83,7 @@ $('bkshow').onclick=async()=>{
 };
 $('bkdl').onclick=async()=>{
   await queue;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([saved()],{type:'application/octet-stream'}));
-  a.href=u;a.download='planificateur-sauvegarde-'+new Date().toISOString().slice(0,10)+'.planif';document.body.append(a);a.click();a.remove();
+  a.href=u;a.download='planificateur-sauvegarde-'+new Date().toISOString().slice(0,10)+'.planif';document.body.append(a);a.click();a.remove();localStorage.setItem('plan-lastbk',Date.now());
   setTimeout(()=>URL.revokeObjectURL(u),10000);$('bkmsg').textContent='Fichier chiffré téléchargé.';
 };
 $('bkfile').onchange=async e=>{
@@ -100,7 +101,9 @@ $('bkload').onclick=async()=>{
     o=clean(o);if(!valid(o))throw 0;
   }catch(e){$('bkmsg').textContent='Sauvegarde illisible : vérifiez le texte et le mot de passe.';return}
   if(!sure){sure=true;$('bkmsg').textContent='Vos données actuelles seront remplacées. Touchez encore pour confirmer.';return}
-  mem.plan=JSON.stringify(o.plan);mem['plan-budget']=JSON.stringify(o.budget);await persist();location.reload();
+  mem.plan=JSON.stringify(o.plan);mem['plan-budget']=JSON.stringify(o.budget);await persist();
+  const q=JSON.parse(localStorage.getItem('plan-pend')||'null');if(q&&q[2]===$('bk').value)localStorage.setItem(q[0],q[1]);
+  location.reload();
 };
 let prompt_;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;$('install').hidden=false});

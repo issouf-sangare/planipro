@@ -158,3 +158,5 @@ header{flex-wrap:wrap}header .tools{flex-direction:row}
 :root[data-view=list] #tabs button{min-height:0}
 :root[data-hide=yes] :is(#ctot,#tsub strong,summary small,#tabs small,.row b,li>b,#donut b){filter:blur(7px);user-select:none}
 :root[data-hide=yes] #savc summary small{filter:none}
+#etot,#kav{display:none}
+#alerts p{background:var(--card);border-radius:12px;padding:10px}main>section{margin-top:12px}main>section .card{margin-bottom:10px}#jl li{flex-wrap:wrap}@media print{header,.hero,.mosaic,#alerts,#dep,#jour button,#jour .mut{display:none!important}}

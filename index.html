@@ -36,6 +36,9 @@
 <p id="sprog"></p>
 <form id="fe"><input type="text" id="en" placeholder="Note (dépôt)" required maxlength="50"><input type="number" id="em" min="1" step="1" inputmode="numeric" placeholder="Montant mis de côté (FCFA)" aria-label="Montant mis de côté en FCFA" required><button class="go">Ajouter à la sécurité</button></form>
 <ul id="secs" style="margin-top:10px"></ul>
+<h2>Retirer de l’épargne de sécurité</h2>
+<form id="fw"><input type="text" id="wn" placeholder="Motif (ex. urgence santé)" maxlength="50" required><input type="number" id="wm" min="1" step="1" inputmode="numeric" placeholder="Montant retiré (FCFA)" aria-label="Montant retiré" required><button class="go">Retirer</button></form>
+<p class="mut" id="wmsg" aria-live="polite"></p>
 <h2>Retirer pour un projet</h2>
 <form id="rs"><select name="src" aria-label="Retirer depuis"></select><select name="proj" aria-label="Projet bénéficiaire"></select><input type="number" name="m" min="1" step="1" inputmode="numeric" placeholder="Montant à retirer (FCFA)" aria-label="Montant à retirer en FCFA" required><button class="go">Retirer et affecter</button></form>
 <p class="mut" aria-live="polite" id="rsmsg"></p>
@@ -87,7 +90,7 @@
 <form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter de l’argent nouveau</button></form>
 <p class="mut">Pour utiliser votre épargne, passez par Épargne, « Retirer pour un projet » : sinon elle serait comptée deux fois.</p>
 <ul id="ops" style="margin:8px 0"></ul>
-<details><summary>Modifier le coût</summary><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></details>
+<details hidden><summary>Modifier le coût</summary><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></details>
 </div>
 <div class="card" id="pt" hidden>
 <div class="bar"><i id="fill"></i></div>
@@ -105,7 +108,7 @@
 </details>
 <details class="card" id="savc">
 <summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Fichier et en ligne</small></summary>
-<p class="mut">Version 11</p>
+<p class="mut">Version 14</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>
@@ -114,6 +117,7 @@
 <input type="password" id="cpw" placeholder="Mot de passe du compte en ligne" aria-label="Mot de passe du compte" autocomplete="off">
 <div class="tabs"><button type="button" id="cin" class="go">Se connecter</button><button type="button" id="cup">Créer mon compte</button></div>
 <div class="tabs" id="csync" hidden style="margin-top:8px"><button type="button" id="cpush">Envoyer</button><button type="button" id="cpull">Recevoir</button></div>
+<label class="mut"><input type="checkbox" id="cauto" style="width:auto"> Envoi automatique après chaque modification (une fois connecté)</label>
 <p class="mut" id="cmsg" aria-live="polite"></p>
 <h2>Sauvegarde manuelle</h2>
 
