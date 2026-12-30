@@ -205,3 +205,45 @@ header{flex-wrap:nowrap}header .tools button.ic{width:46px;height:46px;min-heigh
 /* v19 */
 .mosaic>#savc:not([open]){display:none!important}
 #uiset label{display:block;margin-bottom:10px}#uiset select,#uiset button{display:block;width:100%;margin-top:6px}
+
+/* v20 : mosaïque */
+:root[data-view=grid] .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root[data-view=grid] :is(#bud,#projc,#dep,#jour):not([open]){grid-column:1/-1}
+:root[data-view=grid][data-size] .mosaic>details:not([open]){padding:14px!important;border-radius:20px}
+:root[data-view=grid][data-size] .mosaic>details:not([open])>summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 10px;align-content:center;align-items:center;text-align:left;min-height:0;font-size:1rem}
+:root[data-view=grid] .mosaic>details:not([open])>summary>span{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#ffffff26;font-size:1.35rem;margin:0}
+:root[data-view=grid][data-size] .mosaic>details:not([open])>summary>small{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;font-size:.9rem;margin:0}
+:root[data-view=grid] .mosaic summary small .kv{margin:0;background:#ffffff1c;border-radius:10px;padding:7px 8px}
+:root[data-view=grid] .kv em{font-size:.75rem}:root[data-view=grid] .kv b{white-space:normal;font-size:.9rem}
+:root[data-view=grid] :is(#invc,#avc):not([open])>summary>small{font-weight:800}
+:root[data-view=grid][data-size] :is(#invc,#avc):not([open])>summary{font-size:.88rem}
+:root[data-view=grid][data-size=s] .mosaic>details:not([open]){padding:9px!important}
+:root[data-view=grid][data-size=s] .mosaic>details:not([open])>summary{gap:6px 8px}
+:root[data-view=grid][data-size=s] .mosaic>details:not([open])>summary>span{width:30px;height:30px;font-size:1rem}
+:root[data-view=grid][data-size=l] .mosaic>details:not([open]){padding:20px 16px!important}
+:root[data-view=grid][data-size=l] .mosaic>details:not([open])>summary{font-size:1.15rem}
+:root[data-view=grid][data-size=l] :is(#invc,#avc):not([open])>summary{font-size:.95rem}
+:root[data-view=grid][data-size] :is(#invc,#avc):not([open])>summary{grid-template-columns:minmax(0,1fr)}
+:root[data-view=grid] :is(#invc,#avc):not([open])>summary>span{grid-column:1}
+
+/* v21 : mosaïque sobre et hiérarchisée */
+.kv i{font-style:normal}.meter,.mlab{display:none}
+#bud{--a:#4f6bed}#invc{--a:#d98a00}#avc{--a:#1fa374}#projc{--a:#9b6bd6}#dep{--a:#e05668}#jour{--a:#1a9fb3}
+:root[data-view=grid] .mosaic>details:not([open]){background:var(--card)!important;border:1px solid color-mix(in srgb,var(--a) 28%,transparent);border-top:4px solid var(--a);box-shadow:0 4px 14px #0000001a}
+:root[data-view=grid] .mosaic>details:not([open])>summary,:root[data-view=grid] .mosaic>details:not([open])>summary small{color:var(--ink)!important}
+:root[data-view=grid] .mosaic>details:not([open])>summary>span{background:color-mix(in srgb,var(--a) 18%,transparent)}
+:root[data-view=grid] .mosaic summary small .kv{background:color-mix(in srgb,var(--a) 9%,transparent)}
+:root[data-view=grid] .kv em{color:var(--mut)}
+:root[data-view=grid] .kv i{display:block;font-size:.68rem;font-weight:600;color:var(--mut)}
+:root[data-view=grid] .mosaic summary small .kv:first-child{grid-column:1/-1;background:none;padding:2px 0}
+:root[data-view=grid] .kv:first-child b{font-size:1.6rem;letter-spacing:-.02em}
+:root[data-view=grid] .kv:first-child i{display:inline;font-size:.85rem}
+:root[data-view=grid] .meter{display:block;grid-column:1/-1;height:7px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--a) 18%,transparent)}
+:root[data-view=grid] .meter i{display:block;height:100%;background:var(--a)}
+:root[data-view=grid] .mlab{display:block;grid-column:1/-1;font-size:.75rem;font-weight:600;color:var(--mut)}
+:root[data-view=grid] :is(#invc,#avc):not([open])>summary>small{font-size:1.05rem}
+:root[data-view=grid] #bud:not([open])>summary{color:var(--ink)!important}
+:root[data-view=grid] .mosaic>details:not([open]){border:1px solid color-mix(in srgb,var(--a) 28%,transparent)!important;border-top:4px solid var(--a)!important}
+:root[data-view=grid][data-size] .mosaic>details:not([open])>summary>small{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-view=grid] #kproj .kv:nth-child(2){grid-column:1/-1}
+:root[data-view=grid][data-size] .mosaic>#jour:not([open])>summary>small{grid-template-columns:1fr}

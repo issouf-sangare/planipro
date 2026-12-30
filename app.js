@@ -73,11 +73,11 @@ function renderBud(){
   const tl=(t,v,c)=>{const d=el('div','','row '+(c||''));d.append(el('span',t),el('b',money(v)));return d};
   $('etot').replaceChildren(tl('Épargne totale',total,'big'),tl('Épargne générale',sum(bud.gen)),tl('Épargne de sécurité',sum(bud.secs)),tl('Projets',saved),tl('Investissement',sum(bud.invs)));
   $('ptot').replaceChildren(tl('Coût total',data.reduce((n,p)=>n+cost(p),0),'big'),tl('Total épargné',saved));
-  kv('kbud',[['EpG',sum(bud.gen)],['EpSec',sum(bud.secs)],['Total',sum(bud.gen)+sum(bud.secs)]]);
+  kv('kbud',[['Total',sum(bud.gen)+sum(bud.secs)],['EpG',sum(bud.gen)],['EpSec',sum(bud.secs)]]);
   items('avs',bud.avs,'','Aucun avoir enregistré.');
   fill('rs',['Générale','Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
   const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs)+depLeft();
-  $('ctot').textContent=money(assets);$('kav').textContent=money(sum(bud.avs));kv('kdep',[['Alloué',sum(bud.depb||[])],['Dépensé',sum(bud.exp||[])],['Reste',depLeft()]]);
+  $('ctot').textContent=money(assets);$('kav').textContent=money(sum(bud.avs));{const al=sum(bud.depb||[]),left=depLeft();kv('kdep',[['Reste',left],['Alloué',al],['Dépensé',sum(bud.exp||[])]]);meter('kdep',al-left,al,'du budget utilisé')}
   heroParts([['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Budget dépenses',depLeft(),1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]>0),assets);
   items('gens',bud.gen,'+ ','Aucun dépôt d’épargne générale.');
   const g=+bud.goal||0,sv=sum(bud.secs);$('sgoal').value=g||'';
@@ -105,7 +105,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6000
 function render(){
   if(!data.some(p=>p.id===cur))cur=data[0]?.id??null;
   const all=data.reduce((n,p)=>n+(p.apports||[]).reduce((m,o)=>m+o.m,0),0),goal=data.reduce((n,p)=>n+cost(p),0);
-  kv('kproj',[['Coût total',goal],['Épargné',data.reduce((n,p)=>n+sum(p.apports||[]),0)]]);
+  {const got=data.reduce((n,p)=>n+sum(p.apports||[]),0);kv('kproj',[['Épargné',got],['Coût total',goal]]);meter('kproj',got,goal,'financé')}
   renderBud();
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const got=(p.apports||[]).reduce((n,o)=>n+o.m,0),c=cost(p),pct=c?Math.floor(got/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
@@ -253,7 +253,7 @@ $('fw').onsubmit=e=>{
   bud.secs.push({n:'Retrait : '+n,m:-m,d:today()});e.target.reset();$('wmsg').textContent=money(m)+' retirés de la sécurité.';saveBud();render();
 };
 function depLeft(){return sum(bud.depb||[])-sum((bud.exp||[]).filter(o=>o.src==='B'))}
-function kv(id,list){$(id).replaceChildren(...list.map(([t,v])=>{const s=el('div','','kv');s.append(el('em',t),el('b',money(v)));return s}))}
+function kv(id,list){$(id).replaceChildren(...list.map(([t,v])=>{const s=el('div','','kv');const b=el('b',money(v).replace(/\s*FCFA$/,''));b.append(el('i',' FCFA'));s.append(el('em',t),b);return s}))}
 function heroParts(list,total){
   const colors=['#8fa2ff','#5fd3a0','#c9a2ff','#ff9aa8','#ffd36b','#6fd6e6','#f0a868','#cfd4e6'];
   const bar=el('div','','hbar');bar.setAttribute('aria-hidden','true');
@@ -261,4 +261,8 @@ function heroParts(list,total){
     const r=el('div','','hrow'),dot=el('i');dot.style.background=colors[k%8];
     r.append(dot,el('small',x[0]),el('em',Math.round(x[1]/total*100)+' %'),el('strong',money(x[1])));return r});
   $('tsub').replaceChildren(...(list.length?[bar,...rows]:[el('small','Ajoutez un premier dépôt dans « Épargne » pour commencer.')]));
+}
+function meter(id,part,total,label){
+  if(!(total>0))return;const n=Math.round(part/total*100),m=el('div','','meter'),f=el('i');
+  f.style.width=Math.min(100,Math.max(0,n))+'%';m.append(f);$(id).append(m,el('div',n+' % '+label,'mlab'));
 }
