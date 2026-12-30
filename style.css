@@ -176,3 +176,6 @@ header{flex-wrap:wrap}header .tools{flex-direction:row}
 :root[data-size=l] .mosaic>details:not([open]) summary{min-height:156px}
 @media print{header,.hero,#alerts,.mosaic>details:not(#jour),#jour>summary,#jour button,#jour .mut{display:none!important}#jour[open]{position:static!important}}
 #dep form{display:grid;gap:8px;margin-bottom:18px}#dep #cats>div{margin-bottom:14px}#dep #cats input{width:100%}
+.mosaic summary small .kv{display:block;font-size:inherit;margin:4px 0 0}
+.kv em{display:block;font-style:normal;font-weight:500;opacity:.85}.kv b{display:block;white-space:nowrap}
+.mosaic>details[open]>summary small .kv{display:none}

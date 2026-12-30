@@ -73,11 +73,11 @@ function renderBud(){
   const tl=(t,v,c)=>{const d=el('div','','row '+(c||''));d.append(el('span',t),el('b',money(v)));return d};
   $('etot').replaceChildren(tl('Épargne totale',total,'big'),tl('Épargne générale',sum(bud.gen)),tl('Épargne de sécurité',sum(bud.secs)),tl('Projets',saved),tl('Investissement',sum(bud.invs)));
   $('ptot').replaceChildren(tl('Coût total',data.reduce((n,p)=>n+cost(p),0),'big'),tl('Total épargné',saved));
-  $('kbud').textContent=money(sum(bud.gen)+sum(bud.secs));
+  kv('kbud',[['EpG',sum(bud.gen)],['EpSec',sum(bud.secs)],['Total',sum(bud.gen)+sum(bud.secs)]]);
   items('avs',bud.avs,'','Aucun avoir enregistré.');
   fill('rs',['Générale','Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
   const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs)+depLeft();
-  $('ctot').textContent=money(assets);$('kav').textContent=money(sum(bud.avs));$('kdep').textContent=money(depLeft());
+  $('ctot').textContent=money(assets);$('kav').textContent=money(sum(bud.avs));kv('kdep',[['Alloué',sum(bud.depb||[])],['Dépensé',sum(bud.exp||[])],['Reste',depLeft()]]);
   $('tsub').replaceChildren(...[['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Budget dépenses',depLeft(),1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]||x[2]).map(x=>{const d=el('span');d.append(el('small',x[0]),el('strong',money(x[1])));return d}));
   items('gens',bud.gen,'+ ','Aucun dépôt d’épargne générale.');
   const g=+bud.goal||0,sv=sum(bud.secs);$('sgoal').value=g||'';
@@ -105,7 +105,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6000
 function render(){
   if(!data.some(p=>p.id===cur))cur=data[0]?.id??null;
   const all=data.reduce((n,p)=>n+(p.apports||[]).reduce((m,o)=>m+o.m,0),0),goal=data.reduce((n,p)=>n+cost(p),0);
-  $('kproj').textContent=money(data.reduce((n,p)=>n+sum(p.apports||[]),0));
+  kv('kproj',[['Coût total',goal],['Épargné',data.reduce((n,p)=>n+sum(p.apports||[]),0)]]);
   renderBud();
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const got=(p.apports||[]).reduce((n,o)=>n+o.m,0),c=cost(p),pct=c?Math.floor(got/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
@@ -253,3 +253,4 @@ $('fw').onsubmit=e=>{
   bud.secs.push({n:'Retrait : '+n,m:-m,d:today()});e.target.reset();$('wmsg').textContent=money(m)+' retirés de la sécurité.';saveBud();render();
 };
 function depLeft(){return sum(bud.depb||[])-sum((bud.exp||[]).filter(o=>o.src==='B'))}
+function kv(id,list){$(id).replaceChildren(...list.map(([t,v])=>{const s=el('div','','kv');s.append(el('em',t),el('b',money(v)));return s}))}
