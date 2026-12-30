@@ -7,12 +7,12 @@ let p={...DEF};try{Object.assign(p,JSON.parse(localStorage.getItem(K)))}catch(e)
 const apply=()=>{for(const k in DEF)R.dataset[k]=p[k];if(p.theme==='auto')delete R.dataset.theme};
 const save=()=>{apply();try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}};
 apply();
-$('uibtn').onclick=()=>{
-  const d=document.createElement('dialog');d.innerHTML='<h2>Affichage</h2>';
-  OPT.forEach(([k,label,list])=>{const l=document.createElement('label'),s=document.createElement('select');l.textContent=label;s.dataset.k=k;
-    list.forEach(([v,t])=>s.add(new Option(t,v)));s.value=p[k];s.onchange=()=>{p[k]=s.value;save()};l.append(s);d.append(l)});
-  const b=(t,f)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=f;d.append(x)};
-  b('Réinitialiser',()=>{p={...DEF};save();d.close()});b('Fermer',()=>d.close());
-  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+const box=$('uiset');
+const build=()=>{box.replaceChildren();
+  OPT.forEach(([k,label,list])=>{const l=document.createElement('label'),s=document.createElement('select');l.textContent=label;
+    list.forEach(([v,t])=>s.add(new Option(t,v)));s.value=p[k];s.onchange=()=>{p[k]=s.value;save()};l.append(s);box.append(l)});
+  const r=document.createElement('button');r.type='button';r.textContent='Réinitialiser l’affichage';r.onclick=()=>{p={...DEF};save();build()};box.append(r);
 };
+build();
+$('uibtn').onclick=()=>$('savc').querySelector('summary').click();
 })();

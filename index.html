@@ -22,7 +22,7 @@
 </section>
 <main hidden>
 
-<header><h1>Planificateur de projets</h1><div class="tools"><button type="button" id="install" hidden>Installer</button><button type="button" id="uibtn">Affichage</button><button type="button" id="lockbtn">Verrouiller</button></div></header>
+<header><h1>Planificateur de projets</h1><div class="tools"><button type="button" id="install" class="ic" aria-label="Installer" title="Installer" hidden>📲</button><button type="button" id="uibtn" class="ic" aria-label="Réglages et sauvegarde" title="Réglages et sauvegarde">⚙️</button><button type="button" id="lockbtn" class="ic" aria-label="Verrouiller" title="Verrouiller">🔒</button></div></header>
 <div class="hero"><span>Total de mes avoirs</span><b id="ctot"></b><span id="tsub"></span></div>
 <div class="mosaic">
 <details class="card" id="bud">
@@ -113,8 +113,10 @@
 <p class="late" id="xmsg" aria-live="polite"></p><div id="cats"></div></details>
 <details class="card" id="jour"><summary><span aria-hidden="true">📒</span>Journal<small id="kjour"></small></summary><input type="month" id="jm" aria-label="Mois"><div id="jsum"></div><ul id="jl"></ul><button type="button" id="csv">Exporter pour Excel (CSV)</button> <button type="button" id="pdf">Imprimer ou PDF</button><p class="mut">Les fichiers exportés ne sont pas chiffrés.</p></details>
 <details class="card" id="savc">
-<summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Fichier et en ligne</small></summary>
-<p class="mut">Version 17</p>
+<summary><span aria-hidden="true">⚙️</span>Réglages<small>Affichage et sauvegarde</small></summary>
+<h2>Affichage</h2>
+<div id="uiset"></div>
+<p class="mut">Version 19</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>
