@@ -113,12 +113,13 @@ function render(){
   $('psw').hidden=data.some(p=>p.sec);
   $('tabs').replaceChildren(...data.map(p=>{const b=el('button');b.type='button';
     const s=got(p),c=cost(p),pct=c?Math.floor(s/c*100):0,bar=el('span','','mini'),fill=el('i'),info=el('span');
-    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(c)),el('small',p.due?'Échéance : '+frDate(p.due):''),bar,el('small',percent(s,c)+' % épargné'));b.append(el('b',p.name),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
+    fill.style.width=Math.min(100,pct)+'%';bar.append(fill);info.append(el('small',money(c)),el('small',p.due?'Échéance : '+frDate(p.due):''),bar,el('small',percent(s,c)+' % épargné'));b.append(el('b',p.name),badge(p),info);b.setAttribute('aria-pressed',p.id===cur);b.onclick=()=>{cur=p.id;armed=false;render()};return b}));
   const p=data.find(p=>p.id===cur);
   $('proj').hidden=!p;$('empty').hidden=!!p;
   $('delp').textContent=armed?'Confirmer la suppression':'Supprimer le projet';
   if(!p)return;
   renderFin(p);
+  $('pst').value=statut(p);$('pst').className='s'+STATUTS.indexOf(statut(p));
   renderDue(p);
   const m=monthly(p),left=cost(p)-got(p),parts=data.reduce((n,x)=>n+(x.part||0),0);
   $('plan').textContent=bud.sec+bud.pr+bud.inv>100||parts>100?'Votre répartition dépasse 100 % : corrigez-la dans « Épargne ».':p.sec?'Lié à l’épargne de sécurité'+(m?', prévu : '+money(m)+' par mois.':'.'):m?'Prévu : '+money(m)+' par mois ('+p.part+' % de l’enveloppe projets)'+'.':'Définissez votre revenu et la part de ce projet dans « Épargne ».';
@@ -136,6 +137,9 @@ function render(){
     li.append(box,s,editBtn(()=>editTask(t)),x);return li}));
   if(!n)$('list').append(el('p','Aucune tâche. Ajoutez la première ci-dessus.','mut'));
 }
+const STATUTS=['Non démarré','En cours','Suspendu','Terminé'];
+const statut=p=>STATUTS.includes(p.st)?p.st:STATUTS[0];
+const badge=p=>el('span',statut(p),'st s'+STATUTS.indexOf(statut(p)));
 const percent=(a,c)=>c?(Math.floor(a/c*1000)/10).toLocaleString('fr-FR'):'0';
 const cost=p=>p.sec?+bud.goal||0:p.cost??p.budget??0;
 function renderFin(p){
@@ -154,11 +158,12 @@ function renderFin(p){
 }
 $('fb').onsubmit=e=>{e.preventDefault();const p=data.find(p=>p.id===cur),c=Math.round(+$('bv').value)||0;if(p.sec){bud.goal=c;saveBud()}else p.cost=c;save();render()};
 $('fo').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('om').value);if(!(m>0))return;const p=data.find(p=>p.id===cur),l=$('ol').value.trim();if(p.sec){bud.secs.push({n:l||'Dépôt depuis le projet',m,d:today()});saveBud()}else(p.apports||=[]).push({m,l,d:today()});e.target.reset();save();render()};
-$('fp').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim();if(!name)return;cur=Date.now();const c=Math.round(+$('pc').value)||0,sec=$('psl').checked&&!data.some(p=>p.sec);if(sec&&c){bud.goal=c;saveBud()}data.push({id:cur,name,cost:c,due:$('pdue').value,tasks:[],...(sec&&{sec:true})});e.target.reset();$('pc').required=true;$('new').open=false;armed=false;save();render()};
+$('fp').onsubmit=e=>{e.preventDefault();const name=$('pn').value.trim();if(!name)return;cur=Date.now();const c=Math.round(+$('pc').value)||0,sec=$('psl').checked&&!data.some(p=>p.sec);if(sec&&c){bud.goal=c;saveBud()}data.push({id:cur,name,st:$('pns').value,cost:c,due:$('pdue').value,tasks:[],...(sec&&{sec:true})});e.target.reset();$('pc').required=true;$('new').open=false;armed=false;save();render()};
 $('ft').onsubmit=e=>{e.preventDefault();const n=$('tn').value.trim();if(!n)return;data.find(p=>p.id===cur).tasks.push({n,d:$('td').value,p:+$('tp').value,s:'À faire'});e.target.reset();save();render()};
 $('delp').onclick=()=>{if(armed){const refs=(data.find(p=>p.id===cur)?.apports||[]).map(a=>a.r).filter(Boolean);
   bud.gen=bud.gen.filter(o=>!refs.includes(o.r));bud.secs=bud.secs.filter(o=>!refs.includes(o.r));bud.avs=bud.avs.filter(o=>!refs.includes(o.r));saveBud();data=data.filter(p=>p.id!==cur);save()}armed=!armed;render()};
 $('psl').onchange=e=>{const on=e.target.checked;$('pc').required=!on;if(on){$('pn').value||='Épargne de sécurité';$('pc').value||=bud.goal||''}};
+$('pst').onchange=e=>{data.find(p=>p.id===cur).st=e.target.value;save();render()};
 const view=e=>{$('pe').hidden=!e;$('pt').hidden=e;$('ve').setAttribute('aria-pressed',e);$('vt').setAttribute('aria-pressed',!e)};
 $('ve').onclick=()=>view(true);$('vt').onclick=()=>view(false);
 render();
