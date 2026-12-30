@@ -106,9 +106,15 @@
 <button id="delp">Supprimer le projet</button>
 </section>
 </details>
+<details class="card" id="dep"><summary><span aria-hidden="true">🧾</span>Mes dépenses<small id="kdep"></small></summary>
+<p id="bbal" class="row big"></p>
+<form id="fd"><input type="number" id="dm" min="1" step="1" placeholder="Montant à affecter au budget" required><select id="ds" aria-label="Provenance"><option value="G">Pris sur l’épargne générale</option><option value="N">Argent nouveau (revenu)</option></select><button class="go">Alimenter le budget dépenses</button></form><ul id="dl2"></ul>
+<form id="fx"><select id="xs" aria-label="À déduire de"><option value="B">Déduire du budget dépenses</option><option value="G">Déduire de l’épargne générale</option><option value="S">Déduire de l’épargne de sécurité</option></select><select id="xc" aria-label="Catégorie"></select><input id="xn" placeholder="Libellé" maxlength="50" required><input type="number" id="xm" min="1" step="1" placeholder="Montant (FCFA)" required><input type="date" id="xd" aria-label="Date" required><button class="go">Ajouter la dépense</button></form>
+<p class="late" id="xmsg" aria-live="polite"></p><div id="cats"></div></details>
+<details class="card" id="jour"><summary><span aria-hidden="true">📒</span>Journal<small id="kjour"></small></summary><input type="month" id="jm" aria-label="Mois"><div id="jsum"></div><ul id="jl"></ul><button type="button" id="csv">Exporter pour Excel (CSV)</button> <button type="button" id="pdf">Imprimer ou PDF</button><p class="mut">Les fichiers exportés ne sont pas chiffrés.</p></details>
 <details class="card" id="savc">
 <summary><span aria-hidden="true">🛟</span>Sauvegarde<small>Fichier et en ligne</small></summary>
-<p class="mut">Version 14</p>
+<p class="mut">Version 15</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>

@@ -158,5 +158,21 @@ header{flex-wrap:wrap}header .tools{flex-direction:row}
 :root[data-view=list] #tabs button{min-height:0}
 :root[data-hide=yes] :is(#ctot,#tsub strong,summary small,#tabs small,.row b,li>b,#donut b){filter:blur(7px);user-select:none}
 :root[data-hide=yes] #savc summary small{filter:none}
-#etot,#kav{display:none}
-#alerts p{background:var(--card);border-radius:12px;padding:10px}main>section{margin-top:12px}main>section .card{margin-bottom:10px}#jl li{flex-wrap:wrap}@media print{header,.hero,.mosaic,#alerts,#dep,#jour button,#jour .mut{display:none!important}}
+#etot{display:none}
+#alerts p{background:var(--card);border-radius:12px;padding:10px}main>section{margin-top:12px}main>section .card{margin-bottom:10px}#jl li{flex-wrap:wrap}
+
+/* v15 : tuiles homogènes */
+.mosaic>details:not([open]){border-radius:22px;padding:14px 8px!important}
+.mosaic>details:not([open]) summary{min-height:120px}
+.mosaic>details:not([open]) summary span{margin:0;font-size:2rem}
+.mosaic summary small{font-variant-numeric:tabular-nums}
+.mosaic>#savc:not([open]){grid-column:1/-1}
+#dep:not([open]){background:#a23548}#jour:not([open]){background:#0d6674}
+#dep summary,#jour summary{font-weight:800}
+:root[data-size=s] .mosaic>details:not([open]){padding:10px 3px!important}
+:root[data-size=s] .mosaic>details:not([open]) summary{font-size:.72rem;overflow-wrap:normal;min-height:92px}
+:root[data-size=s] .mosaic>#savc:not([open]){grid-column:1/-1}
+:root[data-size=s] .mosaic summary small{font-size:.66rem}
+:root[data-size=l] .mosaic>details:not([open]) summary{min-height:156px}
+@media print{header,.hero,#alerts,.mosaic>details:not(#jour),#jour>summary,#jour button,#jour .mut{display:none!important}#jour[open]{position:static!important}}
+#dep form{display:grid;gap:8px;margin-bottom:18px}#dep #cats>div{margin-bottom:14px}#dep #cats input{width:100%}
