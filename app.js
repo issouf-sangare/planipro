@@ -78,7 +78,7 @@ function renderBud(){
   fill('rs',['Générale','Sécurité']);fill('ra',['Rendement d’investissement','Terrain acquis','Autre']);
   const by=t=>sum(bud.avs.filter(o=>o.t===t)),assets=sum(bud.gen)+sum(bud.secs)+sum(bud.avs)+saved+sum(bud.invs)+depLeft();
   $('ctot').textContent=money(assets);$('kav').textContent=money(sum(bud.avs));kv('kdep',[['Alloué',sum(bud.depb||[])],['Dépensé',sum(bud.exp||[])],['Reste',depLeft()]]);
-  $('tsub').replaceChildren(...[['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Budget dépenses',depLeft(),1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]||x[2]).map(x=>{const d=el('span');d.append(el('small',x[0]),el('strong',money(x[1])));return d}));
+  heroParts([['Épargne générale (EpG)',sum(bud.gen),1],['Épargne de sécurité (EpSec)',sum(bud.secs),1],['Projets',saved,1],['Budget dépenses',depLeft(),1],['Rendement (RI)',by('Rendement d’investissement'),1],['Investissements',sum(bud.invs)],['Terrains',by('Terrain acquis')],['Autres',by('Autre')]].filter(x=>x[1]>0),assets);
   items('gens',bud.gen,'+ ','Aucun dépôt d’épargne générale.');
   const g=+bud.goal||0,sv=sum(bud.secs);$('sgoal').value=g||'';
   $('sprog').textContent=g?percent(sv,g)+' % atteint, reste '+money(Math.max(0,g-sv))+'.':'';
@@ -254,3 +254,11 @@ $('fw').onsubmit=e=>{
 };
 function depLeft(){return sum(bud.depb||[])-sum((bud.exp||[]).filter(o=>o.src==='B'))}
 function kv(id,list){$(id).replaceChildren(...list.map(([t,v])=>{const s=el('div','','kv');s.append(el('em',t),el('b',money(v)));return s}))}
+function heroParts(list,total){
+  const colors=['#8fa2ff','#5fd3a0','#c9a2ff','#ff9aa8','#ffd36b','#6fd6e6','#f0a868','#cfd4e6'];
+  const bar=el('div','','hbar');bar.setAttribute('aria-hidden','true');
+  const rows=list.map((x,k)=>{const part=el('i');part.style.width=(x[1]/total*100)+'%';part.style.background=colors[k%8];bar.append(part);
+    const r=el('div','','hrow'),dot=el('i');dot.style.background=colors[k%8];
+    r.append(dot,el('small',x[0]),el('em',Math.round(x[1]/total*100)+' %'),el('strong',money(x[1])));return r});
+  $('tsub').replaceChildren(...(list.length?[bar,...rows]:[el('small','Ajoutez un premier dépôt dans « Épargne » pour commencer.')]));
+}

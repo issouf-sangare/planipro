@@ -179,3 +179,15 @@ header{flex-wrap:wrap}header .tools{flex-direction:row}
 .mosaic summary small .kv{display:block;font-size:inherit;margin:4px 0 0}
 .kv em{display:block;font-style:normal;font-weight:500;opacity:.85}.kv b{display:block;white-space:nowrap}
 .mosaic>details[open]>summary small .kv{display:none}
+
+/* v17 : accueil */
+.hero{padding:20px!important}.hero>b{font-size:clamp(1.8rem,9vw,2.6rem)}
+.hero #tsub{display:block;margin-top:12px}
+.hbar{display:flex;gap:2px;height:10px;border-radius:99px;overflow:hidden;margin-bottom:10px;background:#ffffff26}.hbar i{display:block;min-width:3px}
+.hrow{display:grid;grid-template-columns:10px 1fr auto;column-gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ffffff22}
+.hrow i{width:10px;height:10px;border-radius:50%}.hrow small{font-size:.85rem}.hrow em{font-style:normal;font-size:.75rem;opacity:.75}
+.hrow strong{grid-column:2/-1;font-size:1.05rem!important}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.quick button{min-height:52px;padding:6px 4px;font-size:.82rem;font-weight:700}
+#alerts p{margin:0 0 10px;font-size:.88rem;font-weight:600;border-left:4px solid currentColor}
+@media print{.quick{display:none!important}}

@@ -59,3 +59,11 @@ $('csv').onclick=()=>{
 $('pdf').onclick=()=>{$('jour').open=true;print()};
 addEventListener('vaultsaved',draw);draw();
 })();
+
+// Raccourcis de l’accueil
+(()=>{
+  const nav=el('div','','quick');
+  [['➕ Dépense','dep','#xn'],['💰 Épargner','bud','#gn'],['🛟 Sauvegarder','savc','#bkdl']].forEach(([t,id,field])=>{
+    const b=el('button',t);b.type='button';b.onclick=()=>{$(id).querySelector('summary').click();setTimeout(()=>{const f=document.querySelector(field);f.scrollIntoView({block:'center'});f.focus()},150)};nav.append(b)});
+  document.querySelector('.hero').after(nav);
+})();
