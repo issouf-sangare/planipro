@@ -69,3 +69,34 @@ addEventListener('vaultsaved',draw);draw();
     const b=el('button',t);b.type='button';b.onclick=()=>{$(id).querySelector('summary').click();setTimeout(()=>{const f=document.querySelector(field);f.scrollIntoView({block:'center'});f.focus()},150)};nav.append(b)});
   document.querySelector('.hero').after(nav);
 })();
+
+// Score financier, prochaine action et total animé
+(()=>{
+  const card=el('section','','score'),ring=el('div','','ring'),txt=el('div'),title=el('b'),tip=el('p','','mut'),go=el('button');
+  go.type='button';ring.setAttribute('aria-hidden','true');txt.append(title,tip,go);card.append(ring,txt);
+  document.querySelector('.hero').after(card);
+  const calm=matchMedia('(prefers-reduced-motion:reduce)');
+  let shown=0,frame=0;
+  function update(){
+    const goal=+bud.goal||0,projs=data.filter(p=>cost(p)>0),alloc=sum(bud.depb||[]);
+    const crit=[
+      [bud.rev>0?Math.min(1,bud.ep/20):0,'Renseignez vos revenus et visez au moins 20 % d’épargne.','bud'],
+      [goal?Math.min(1,sum(bud.secs)/goal):0,goal?'Renforcez votre épargne de sécurité.':'Fixez un objectif d’épargne de sécurité.','bud'],
+      [projs.length?projs.reduce((n,p)=>n+Math.min(1,got(p)/cost(p)),0)/projs.length:0,projs.length?'Ajoutez un apport à un projet.':'Créez un projet avec son coût.','projc'],
+      [alloc?(depLeft()>=0?1:0):0,alloc?'Vos dépenses dépassent le budget : ajustez-le.':'Alimentez votre budget dépenses.','dep']
+    ];
+    const score=Math.round(crit.reduce((n,c)=>n+Math.max(0,c[0])*25,0)),low=crit.reduce((a,c)=>c[0]<a[0]?c:a);
+    ring.style.setProperty('--p',score);ring.dataset.v=score;
+    title.textContent='Score financier : '+score+' sur 100';
+    tip.textContent=low[0]>=1?'Excellent, tous vos repères sont au vert.':low[1];
+    go.textContent='Agir maintenant';go.hidden=low[0]>=1;go.onclick=()=>$(low[2]).querySelector('summary').click();
+    // total animé
+    const end=Number($('ctot').textContent.replace(/[^\d-]/g,''))||0,from=shown,t0=performance.now();
+    shown=end;cancelAnimationFrame(frame);
+    if(calm.matches||from===end)return;
+    const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/600));$('ctot').textContent=money(Math.round(from+(end-from)*(1-(1-k)**3)));if(k<1)frame=requestAnimationFrame(step)};
+    $('ctot').textContent=money(from);frame=requestAnimationFrame(step);
+  }
+  new MutationObserver(update).observe($('etot'),{childList:true});
+  update();
+})();
