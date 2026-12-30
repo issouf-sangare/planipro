@@ -17,7 +17,7 @@ const rows=m=>{
 const row=(a,b)=>{const d=el('div','','row');d.append(el('span',a),el('b',b));return d};
 function draw(){
   const al=[];
-  data.forEach(p=>{if(!p.due||(cost(p)&&sum(p.apports||[])>=cost(p)))return;const n=Math.round((new Date(p.due)-new Date(today()))/864e5);if(n<=30)al.push(p.name+(n<0?' : échéance dépassée':' : échéance dans '+n+' jour(s)'))});
+  data.forEach(p=>{if(!p.due||(cost(p)&&got(p)>=cost(p)))return;const n=Math.round((new Date(p.due)-new Date(today()))/864e5);if(n<=30)al.push(p.name+(n<0?' : échéance dépassée':' : échéance dans '+n+' jour(s)'))});
   const last=+localStorage.getItem('plan-lastbk');
   if(Date.now()-last>7*864e5)al.push('Pensez à sauvegarder : '+(last?'dernière sauvegarde il y a plus de 7 jours.':'aucune sauvegarde récente sur cet appareil.'));
   $('alerts').replaceChildren(...al.map(t=>el('p',t,'late')));
