@@ -30,16 +30,16 @@ li.done div b{text-decoration:line-through;color:var(--mut)}
 .card form button.go{background:var(--acc)}
 .card li{background:var(--bg)}
 #tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-#tabs button{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:130px;padding:12px;text-align:left;border-radius:12px;overflow-wrap:anywhere}
+#tabs .tb{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:130px;padding:12px;text-align:left;border-radius:12px;overflow-wrap:anywhere}
 #tabs small{display:block;font-size:.85rem}
 #tabs .mini{display:block;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
 #tabs .mini i{display:block;height:100%;background:var(--acc)}
-#tabs button{--h:#4f7cff}
-#tabs button:nth-child(4n+2){--h:#14a87a}
-#tabs button:nth-child(4n+3){--h:#e0892f}
-#tabs button:nth-child(4n+4){--h:#a566e8}
-#tabs button{background:color-mix(in srgb,var(--h) 12%,var(--card));border:2px solid transparent;border-top:6px solid var(--h);color:var(--ink)}
-#tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--h) 32%,var(--card));border-color:var(--h);color:var(--ink)}
+#tabs .tb{--h:#4f7cff}
+#tabs .tb:nth-child(4n+2){--h:#14a87a}
+#tabs .tb:nth-child(4n+3){--h:#e0892f}
+#tabs .tb:nth-child(4n+4){--h:#a566e8}
+#tabs .tb{background:color-mix(in srgb,var(--h) 12%,var(--card));border:2px solid transparent;border-top:6px solid var(--h);color:var(--ink)}
+#tabs .tb[aria-pressed=true]{background:color-mix(in srgb,var(--h) 32%,var(--card));border-color:var(--h);color:var(--ink)}
 #tabs .mini i{background:var(--h)}
 #bfill{background:var(--ok)}
 .row.big b{color:var(--ok)!important}
@@ -62,7 +62,7 @@ button{font-weight:600;transition:transform .1s}
 button:active{transform:scale(.97)}
 .card{border:0!important;border-radius:22px!important;padding:18px!important;box-shadow:0 8px 24px #0b10301f}
 li{border:0!important;border-radius:14px!important}
-#tabs button{border-radius:20px!important}
+#tabs .tb{border-radius:20px!important}
 .seg,.seg button{border-radius:99px!important}
 .hero{background:#2b3a8f;color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
 .hero span{display:block;font-size:.9rem;opacity:.85}
@@ -148,14 +148,14 @@ header{flex-wrap:wrap}header .tools{flex-direction:row}
 :root[data-size=s] .mosaic summary small{font-size:.7rem}
 :root[data-size=s] .mosaic>#savc:not([open]){grid-column:auto}
 :root[data-size=s] #tabs{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
-:root[data-size=s] #tabs button{min-height:100px;font-size:.85rem}
+:root[data-size=s] #tabs .tb{min-height:100px;font-size:.85rem}
 :root[data-size=l] .mosaic>details:not([open]) summary{min-height:156px;font-size:1.3rem}
 :root[data-size=l] .mosaic summary span{font-size:2.6rem}
 :root[data-size=l] #tabs{grid-template-columns:1fr}
 :root[data-view=list] .mosaic,:root[data-view=list] #tabs{grid-template-columns:1fr}
 :root[data-view=list] .mosaic>details:not([open]) summary{flex-direction:row;justify-content:flex-start;text-align:left;min-height:48px}
 :root[data-view=list] .mosaic summary small{margin-left:auto;text-align:right}
-:root[data-view=list] #tabs button{min-height:0}
+:root[data-view=list] #tabs .tb{min-height:0}
 :root[data-hide=yes] :is(#ctot,#tsub strong,summary small,#tabs small,.row b,li>b,#donut b){filter:blur(7px);user-select:none}
 :root[data-hide=yes] #savc summary small{filter:none}
 #etot{display:none}
@@ -250,8 +250,8 @@ header{flex-wrap:nowrap}header .tools button.ic{width:46px;height:46px;min-heigh
 
 .st{display:inline-block;width:fit-content;padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--sc);color:#fff}
 .s0{--sc:#6b7280}.s1{--sc:#1d5fd6}.s2{--sc:#b45309}.s3{--sc:#15803d}
-#tabs button:has(.st.s0){border-left:6px solid #6b7280}#tabs button:has(.st.s1){border-left:6px solid #1d5fd6}
-#tabs button:has(.st.s2){border-left:6px solid #b45309}#tabs button:has(.st.s3){border-left:6px solid #15803d}
+#tabs .tb:has(.st.s0){border-left:6px solid #6b7280}#tabs .tb:has(.st.s1){border-left:6px solid #1d5fd6}
+#tabs .tb:has(.st.s2){border-left:6px solid #b45309}#tabs .tb:has(.st.s3){border-left:6px solid #15803d}
 #pst{background:var(--sc);color:#fff;font-weight:700;border-color:var(--sc)}
 #pst option{background:#fff;color:#111}
 
@@ -260,17 +260,17 @@ header{flex-wrap:nowrap}header .tools button.ic{width:46px;height:46px;min-heigh
 .mosaic>details[open]>summary{border-bottom:3px solid var(--a,var(--acc))}
 .mosaic>details[open]>summary>span{display:grid;place-items:center;width:44px;height:44px;margin:0 4px 0 0;border-radius:14px;font-size:1.5rem;background:color-mix(in srgb,var(--a,var(--acc)) 18%,transparent)}
 :root #tabs{grid-template-columns:1fr;width:100%}
-:root #tabs button{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--h);box-shadow:0 4px 12px #0000001a}
-:root #tabs button>b{font-size:1.05rem}
-:root #tabs button>span:last-child{grid-column:1/-1;display:grid;gap:5px}
-:root #tabs button>span:last-child small:first-child{font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
-:root #tabs button>span:last-child small{color:var(--mut)}
-:root #tabs button>span:last-child small:first-child{color:var(--ink)}
-:root #tabs button>span:last-child small:empty{display:none}
+:root #tabs .tb{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--h);box-shadow:0 4px 12px #0000001a}
+:root #tabs .tb>b{font-size:1.05rem}
+:root #tabs .tb>span:last-child{grid-column:1/-1;display:grid;gap:5px}
+:root #tabs .tb>span:last-child small:first-child{font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+:root #tabs .tb>span:last-child small{color:var(--mut)}
+:root #tabs .tb>span:last-child small:first-child{color:var(--ink)}
+:root #tabs .tb>span:last-child small:empty{display:none}
 :root #tabs .mini{height:9px;border-radius:9px}
-:root #tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--h) 14%,var(--card));border:2px solid var(--h);border-left-width:6px}
-:root #tabs button:has(.s0){--h:#6b7280}:root #tabs button:has(.s1){--h:#1d5fd6}
-:root #tabs button:has(.s2){--h:#b45309}:root #tabs button:has(.s3){--h:#15803d}
+:root #tabs .tb[aria-pressed=true]{background:color-mix(in srgb,var(--h) 14%,var(--card));border:2px solid var(--h);border-left-width:6px}
+:root #tabs .tb:has(.s0){--h:#6b7280}:root #tabs .tb:has(.s1){--h:#1d5fd6}
+:root #tabs .tb:has(.s2){--h:#b45309}:root #tabs .tb:has(.s3){--h:#15803d}
 :is(#gens,#srcs,#invs,#avs,#secs,#ops,#list){grid-template-columns:1fr}
 :is(#gens,#srcs,#invs,#avs,#secs,#ops,#list) li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 14px;background:var(--card);border-left:5px solid var(--a,var(--acc))!important;box-shadow:0 3px 10px #00000014}
 :is(#gens,#srcs,#invs,#avs,#secs,#ops) li>b{text-align:right;font-variant-numeric:tabular-nums}
@@ -287,8 +287,20 @@ details:not([open])>.vbar{display:none}
 :root [data-l=grid] :is(#gens,#srcs,#invs,#avs,#secs,#ops,#list,#jl,#dl2) li{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;margin:0;min-width:0}
 [data-l=grid] li>div{flex:1 0 auto}[data-l=grid] li>b{text-align:left!important}
 :root [data-l=grid] #tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-:root [data-l=grid] #tabs button{grid-template-columns:1fr;align-content:space-between;padding:12px}
+:root [data-l=grid] #tabs .tb{grid-template-columns:1fr;align-content:space-between;padding:12px}
 [data-l=grid] #cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 
 /* v28 : affichage de l’accueil */
 @media print{#vhome{display:none}}
+
+/* Bouton Actions épinglé */
+:root :is(#gens,#srcs,#invs,#avs,#secs,#ops,#list,#jl,#dl2) li{position:relative;padding-right:52px}
+.more,:root li>button.more{position:absolute;top:6px;right:6px;width:40px;min-width:0;min-height:40px;padding:0;font-size:1.3rem;line-height:1}
+dialog.acts button{display:block;width:100%;margin-top:8px}
+/* Onglets : 2 lignes au plus, puis défilement horizontal */
+:root #tabs,:root [data-l] #tabs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+:root [data-l=grid] #tabs,:root[data-size=s] #tabs{grid-auto-columns:47%}
+.tabw{position:relative;display:grid;min-width:0;scroll-snap-align:start}
+:root #tabs .tb{padding-right:54px}
+.vbar button[hidden]{display:none!important}
+.vbar{justify-content:flex-end}

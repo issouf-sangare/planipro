@@ -90,7 +90,7 @@
 <form id="fo"><input type="number" id="om" min="1" step="1" inputmode="numeric" placeholder="Montant de l’apport (FCFA)" aria-label="Montant de l’apport en FCFA" required><input type="text" id="ol" placeholder="Note (facultatif)" maxlength="100"><button class="go">Ajouter de l’argent nouveau</button></form>
 <p class="mut">Pour utiliser votre épargne, passez par Épargne, « Retirer pour un projet » : sinon elle serait comptée deux fois.</p>
 <ul id="ops" style="margin:8px 0"></ul>
-<details hidden><summary>Modifier le coût</summary><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></details>
+<div hidden><form id="fb"><input type="number" id="bv" min="0" step="1" inputmode="numeric" aria-label="Coût du projet en FCFA" required><button>Enregistrer le coût</button></form></div>
 </div>
 <div class="card" id="pt" hidden>
 <div class="bar"><i id="fill"></i></div>
@@ -103,7 +103,6 @@
 </form>
 <ul id="list"></ul>
 </div>
-<button id="delp">Supprimer le projet</button>
 </section>
 </details>
 <details class="card" id="dep"><summary><span aria-hidden="true">🧾</span>Mes dépenses<small id="kdep"></small></summary>
@@ -116,7 +115,7 @@
 <summary><span aria-hidden="true">⚙️</span>Réglages<small>Affichage et sauvegarde</small></summary>
 <h2>Affichage</h2>
 <div id="uiset"></div>
-<p class="mut">Version 28</p>
+<p class="mut">Version 30</p>
 <h2>Clé de secours</h2>
 <button type="button" id="mkrk">Créer ma clé de secours</button>
 <p><b id="rkout" style="overflow-wrap:anywhere;user-select:all"></b></p><p class="mut" id="rkmsg" aria-live="polite"></p>

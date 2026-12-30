@@ -30,14 +30,14 @@ function draw(){
     i.onchange=()=>{bud.lim[c]=Math.max(0,Math.round(+i.value)||0);saveBud()};d.append(r,i);return d}));
   $('bbal').textContent='Budget dépenses disponible : '+money(bal('B'));
   $('dl2').replaceChildren(...bud.depb.map(o=>{const li=el('li'),b=el('button','Supprimer','edit');b.type='button';
-    li.append(el('span',frDate(o.d)+' · '+o.n),el('b',money(o.m)),b);
+    li.append(el('span',frDate(o.d)+' · '+o.n),el('b',money(o.m)),more(o.n,[['Supprimer',()=>{b.dataset.sure=1;b.onclick()},true]]));
     b.onclick=()=>{if(bal('B')<o.m){$('xmsg').textContent='Ce montant a déjà été dépensé.';return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer';return}bud.depb.splice(bud.depb.indexOf(o),1);if(o.x)unlink(o.x);done()};return li}));
   $('kjour').textContent=rows(today().slice(0,7)).length+' opération(s) ce mois';
   const list=rows($('jm').value),real=list.filter(x=>!x.link);
   $('jsum').replaceChildren(row('Entrées',money(sum(real.filter(x=>x.m>0)))),row('Sorties',money(-sum(real.filter(x=>x.m<0)))),row('Solde du mois',money(sum(real))));
   $('jl').replaceChildren(...list.map(x=>{const li=el('li'),t=el('span',frDate(x.d)+' · '+(x.link?'Virement ':'')+x.type+' · '+x.label);li.append(t,el('b',money(x.link?Math.abs(x.m):x.m)));
     const e=bud.exp.find(o=>'Dépense '+o.cat===x.type&&o.n===x.label&&o.d===x.d&&-o.m===x.m);
-    if(e){const b=el('button','Supprimer','edit');b.type='button';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer';return}bud.exp.splice(bud.exp.indexOf(e),1);if(e.x)unlink(e.x);done()};li.append(b)}
+    if(e){const b=el('button','Supprimer','edit');b.type='button';b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer';return}bud.exp.splice(bud.exp.indexOf(e),1);if(e.x)unlink(e.x);done()};li.append(more(x.label,[['Supprimer',()=>{b.dataset.sure=1;b.onclick()},true]]))}
     return li}));
 }
 const bal=s=>s==='G'?sum(bud.gen):s==='S'?sum(bud.secs):sum(bud.depb)-sum(bud.exp.filter(o=>o.src==='B'));
@@ -57,6 +57,8 @@ $('csv').onclick=()=>{
   const a=el('a'),u=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.href=u;a.download='rapport-'+$('jm').value+'.csv';document.body.append(a);a.click();a.remove();
 };
 $('pdf').onclick=()=>{$('jour').open=true;print()};
+const csv=$('csv'),pdf=$('pdf');csv.hidden=pdf.hidden=true;
+const jm=more('Journal',[['Exporter pour Excel (CSV)',()=>csv.onclick()],['Imprimer ou PDF',()=>pdf.onclick()]]);jm.textContent='⋮ Actions';jm.className='';csv.before(jm);
 addEventListener('vaultsaved',draw);draw();
 })();
 

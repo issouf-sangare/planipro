@@ -12,13 +12,15 @@ const rkey=async c=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SH
 const wrap=async c=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await rkey(c),await crypto.subtle.exportKey('raw',key)))}};
 const unwrap=async(rec,c)=>crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:un(rec.iv)},await rkey(c),un(rec.data)),'AES-GCM',true,['encrypt','decrypt']);
 let rec,key,salt,mem={},queue=Promise.resolve(),fails=0;
-const persist=()=>queue=queue.then(async()=>{
+let pending=false;
+const persist=()=>{if(pending)return queue;pending=true;return queue=queue.then(async()=>{
+  pending=false;
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(mem)));
   localStorage.setItem(V,JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data),rec}));
   dispatchEvent(new Event('vaultsaved'));
-}).catch(()=>alert('Enregistrement impossible sur cet appareil.'));
-window.store={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v);if(k!=='plan-test')persist()},removeItem:k=>{delete mem[k]}};
+}).catch(()=>alert('Enregistrement impossible sur cet appareil.'))};
+window.store={getItem:k=>mem[k]??null,setItem:(k,v)=>{if(mem[k]===String(v))return;mem[k]=String(v);if(k!=='plan-test')persist()},removeItem:k=>{delete mem[k]}};
 // Validation des données restaurées : seuls les types attendus sont gardés
 const clean=(x,d=0)=>{
   if(d>6)throw 0;
