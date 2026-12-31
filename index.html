@@ -42,6 +42,9 @@
 <h2>Retirer pour un projet</h2>
 <form id="rs"><select name="src" aria-label="Retirer depuis"></select><select name="proj" aria-label="Projet bénéficiaire"></select><input type="number" name="m" min="1" step="1" inputmode="numeric" placeholder="Montant à retirer (FCFA)" aria-label="Montant à retirer en FCFA" required><button class="go">Retirer et affecter</button></form>
 <p class="mut" aria-live="polite" id="rsmsg"></p>
+<h2>Retirer pour une dépense</h2>
+<form id="rd"><select id="rds" aria-label="Retirer depuis"></select><select id="rdc" aria-label="Catégorie de dépense"></select><input type="text" id="rdnew" placeholder="Nom de la nouvelle catégorie" maxlength="30" aria-label="Nouvelle catégorie" hidden><input type="text" id="rdn" placeholder="Motif (ex. facture d’électricité)" maxlength="50" required><input type="number" id="rdm" min="1" step="1" inputmode="numeric" placeholder="Montant à retirer (FCFA)" aria-label="Montant à retirer en FCFA" required><button class="go">Retirer et enregistrer la dépense</button></form>
+<p class="mut" id="rdmsg" aria-live="polite"></p>
 <h2>Mes sources de revenus</h2>
 <ul id="srcs"></ul>
 <form id="fs"><input type="text" id="sn" placeholder="Source (salaire, commerce…)" required maxlength="50"><input type="number" id="sm" min="1" step="1" inputmode="numeric" placeholder="Montant par mois (FCFA)" aria-label="Montant mensuel en FCFA" required><button class="go">Ajouter la source</button></form>

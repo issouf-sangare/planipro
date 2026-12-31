@@ -1,10 +1,17 @@
 // Alertes, journal et rapport mensuel, dépenses par catégorie
 (()=>{
 const CATS=['Nourriture','Santé','Transport','Logement','Éducation','Autre'];
-bud.exp||=[];bud.depb||=[];bud.lim||={};
+bud.exp||=[];bud.depb||=[];bud.lim||={};bud.cats||=[];
+const cats=()=>[...CATS.slice(0,-1),...bud.cats,'Autre'];
+const opts=(sel,list)=>{const old=sel.value;sel.replaceChildren(...list.map(([t,v])=>new Option(t,v)));if(list.some(x=>x[1]===old))sel.value=old};
+const fillCats=()=>{
+  opts($('xc'),cats().map(c=>[c,c]));
+  opts($('rdc'),[...cats().map(c=>[c,c]),['+ Créer une catégorie…','+']]);
+  opts($('rds'),[['Épargne générale ('+money(sum(bud.gen))+')','G'],['Épargne de sécurité ('+money(sum(bud.secs))+')','S']]);
+  $('rdnew').hidden=$('rdc').value!=='+';
+};
 const box=document.createElement('section');document.querySelector('.mosaic').before(box);
 box.innerHTML=`<div id="alerts" role="status"></div>`;
-CATS.forEach(c=>$('xc').add(new Option(c)));
 $('xd').value=today();$('jm').value=today().slice(0,7);
 const rows=m=>{
   const out=[],add=(o,type,label,link)=>{if(o.d&&o.d.startsWith(m)&&!(o.x&&(type==='EpG'||type==='EpSec')))out.push({d:o.d,type,label:label||'',m:o.m,link})};
@@ -16,13 +23,14 @@ const rows=m=>{
 };
 const row=(a,b)=>{const d=el('div','','row');d.append(el('span',a),el('b',b));return d};
 function draw(){
+  fillCats();
   const al=[];
   data.forEach(p=>{if(!p.due||(cost(p)&&got(p)>=cost(p)))return;const n=Math.round((new Date(p.due)-new Date(today()))/864e5);if(n<=30)al.push(p.name+(n<0?' : échéance dépassée':' : échéance dans '+n+' jour(s)'))});
   const last=+localStorage.getItem('plan-lastbk');
   if(Date.now()-last>7*864e5)al.push('Pensez à sauvegarder : '+(last?'dernière sauvegarde il y a plus de 7 jours.':'aucune sauvegarde récente sur cet appareil.'));
   $('alerts').replaceChildren(...al.map(t=>el('p',t,'late')));
   const month=today().slice(0,7);
-  $('cats').replaceChildren(...CATS.map(c=>{
+  $('cats').replaceChildren(...cats().map(c=>{
     const spent=sum(bud.exp.filter(o=>o.cat===c&&o.d.startsWith(month))),lim=bud.lim[c]||0;
     const d=el('div'),r=row(c+' (ce mois)',money(spent)+(lim?' / '+money(lim):'')),i=el('input');
     if(lim&&spent>lim)r.className='row late';
@@ -50,6 +58,20 @@ $('fd').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('dm').value),g=$('
 $('fx').onsubmit=e=>{e.preventDefault();const m=Math.round(+$('xm').value),n=$('xn').value.trim();const s=$('xs').value;if(!n||!(m>0)||short(s,m))return;const d=$('xd').value,x=s==='B'?undefined:Date.now();
   if(x)bud[s==='G'?'gen':'secs'].push({n:'Dépense : '+n,m:-m,d,x});
   bud.exp.push({cat:$('xc').value,n,m,d,src:s,x});$('xn').value=$('xm').value='';done()};
+$('rdc').onchange=()=>{const n=$('rdc').value==='+';$('rdnew').hidden=!n;if(n)$('rdnew').focus()};
+$('rd').onsubmit=e=>{
+  e.preventDefault();const s=$('rds').value,n=$('rdn').value.trim(),m=Math.round(+$('rdm').value),msg=$('rdmsg');
+  let cat=$('rdc').value;
+  if(!n||!(m>0)){msg.textContent='Saisissez un motif et un montant.';return}
+  if(m>bal(s)){msg.textContent='Solde insuffisant : '+money(bal(s))+' disponibles.';return}
+  if(cat==='+'){const v=$('rdnew').value.trim();if(!v){msg.textContent='Nommez la nouvelle catégorie.';return}
+    cat=cats().find(c=>c.toLowerCase()===v.toLowerCase())||v;if(!cats().includes(cat))bud.cats.push(cat)}
+  const x=Date.now(),d=today();
+  bud[s==='G'?'gen':'secs'].push({n:'Dépense : '+n,m:-m,d,x});
+  bud.exp.push({cat,n,m,d,src:s,x});
+  $('rdn').value=$('rdm').value=$('rdnew').value='';done();
+  $('rdc').value=cat;$('rdnew').hidden=true;msg.textContent=money(m)+' retirés et enregistrés dans « '+cat+' ».';
+};
 $('jm').onchange=draw;
 $('csv').onclick=()=>{
   const q=v=>'"'+String(v).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
